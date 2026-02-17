@@ -1,0 +1,3752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material Selection Decision Support Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .header-content {
+            text-align: center;
+        }
+
+        .reset-all-btn {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .reset-all-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+        }
+
+        header h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-tab {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #2c3e50;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        /* Wizard */
+        .wizard-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .wizard-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .wizard-progress::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+
+        .wizard-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #6c757d;
+        }
+
+        .wizard-step.active .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .wizard-step.active .step-label {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .wizard-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 1rem;
+        }
+
+        /* Results */
+        .results-container {
+            margin-top: 2rem;
+        }
+
+        .recommendation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .recommendation-card.rank-1 {
+            border: 3px solid #ffc107;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .rank-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .rank-1 .rank-badge {
+            background: #ffc107;
+            color: #2c3e50;
+        }
+
+        .material-info h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-display {
+            text-align: right;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .property-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .property-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.3rem;
+        }
+
+        .property-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .score-bars {
+            margin-top: 1.5rem;
+        }
+
+        .score-bar-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .score-bar-label {
+            min-width: 150px;
+            font-size: 0.9rem;
+            color: #2c3e50;
+        }
+
+        .score-bar-bg {
+            flex: 1;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 1rem;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .score-bar-value {
+            min-width: 40px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .reasoning-section {
+            margin-top: 2rem;
+        }
+
+        .reasoning-section h4 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .strengths,
+        .considerations {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .strengths h5 {
+            color: #28a745;
+            margin-bottom: 0.75rem;
+        }
+
+        .considerations h5 {
+            color: #ffc107;
+            margin-bottom: 0.75rem;
+        }
+
+        ul {
+            margin-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+
+        /* Material Browser */
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .material-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .material-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .material-card h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .material-class-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .material-description {
+            color: #6c757d;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-top: 0.75rem;
+            font-style: italic;
+        }
+
+        .material-props-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .prop-mini {
+            font-size: 0.85rem;
+        }
+
+        .prop-mini-label {
+            color: #6c757d;
+            display: block;
+            font-size: 0.75rem;
+        }
+
+        .prop-mini-value {
+            color: #2c3e50;
+            font-weight: 700;
+        }
+
+        /* Filter Chips */
+        .filter-chip {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+        }
+
+        .filter-chip:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-chip.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 1.5rem;
+            }
+
+            .reset-all-btn {
+                position: static;
+                margin: 0 auto 1rem;
+                width: 100%;
+                max-width: 200px;
+                justify-content: center;
+            }
+
+            .header-content {
+                margin-top: 0;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .module-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .reset-module-btn {
+                width: 100%;
+            }
+
+            .wizard-progress {
+                flex-wrap: wrap;
+            }
+
+            .wizard-progress::before {
+                display: none;
+            }
+
+            .wizard-step {
+                flex-basis: calc(33.333% - 1rem);
+                margin-bottom: 1rem;
+            }
+
+            .wizard-actions {
+                flex-direction: column;
+            }
+
+            .feature-grid,
+            .materials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Module Header with Reset */
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .module-header h2 {
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .reset-module-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .reset-module-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+        }
+
+        /* Info Boxes */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+        }
+
+        .info-box h4 {
+            color: #1976D2;
+            margin-bottom: 0.5rem;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+        }
+
+        .warning-box h4 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            min-width: 250px;
+        }
+
+        .toast.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .toast.info {
+            border-left: 4px solid #2196F3;
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast-message {
+            flex: 1;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="reset-all-btn" onclick="resetAllModules()" title="Reset all inputs and start fresh">
+                🔄 Reset All
+            </button>
+            <div class="header-content">
+                <h1>🔬 Material Selection Platform</h1>
+                <p>Intelligent Material Selection for Engineers</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('dashboard')">Dashboard</button>
+            <button class="nav-tab" onclick="showSection('wizard')">Material Wizard</button>
+            <button class="nav-tab" onclick="showSection('browser')">Material Browser</button>
+            <button class="nav-tab" onclick="showSection('failure')">Failure Analysis</button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <h2 style="color: #2c3e50; margin-bottom: 2rem;">Welcome to Material Selection Platform</h2>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Material Wizard</h3>
+                    <p>Step-by-step guided process to find the optimal material based on your design requirements.</p>
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="showSection('wizard')">Start Wizard</button>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>Material Database</h3>
+                    <p>Browse comprehensive material properties, standards, and availability information.</p>
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="showSection('browser')">Browse Materials</button>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⚠️</div>
+                    <h3>Failure Analysis</h3>
+                    <p>Analyze failures and get recommendations for better material alternatives.</p>
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="showSection('failure')">Analyze Failure</button>
+                </div>
+            </div>
+
+            <div style="margin-top: 3rem;">
+                <h3 style="color: #2c3e50; margin-bottom: 1rem;">Platform Capabilities</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">✅</div>
+                        <h4>Multi-Criteria Analysis</h4>
+                        <p>Evaluates materials across 10+ performance criteria</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h4>Explainable AI</h4>
+                        <p>Understand why each material was recommended</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🌍</div>
+                        <h4>Regional Data</h4>
+                        <p>Material availability and supplier information</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-top: 2rem;">
+                <h4>💡 Quick Tips</h4>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>Use the <strong>"Reset All"</strong> button (top right) to clear all inputs across all modules</li>
+                    <li>Each module has its own <strong>"Reset"</strong> button to clear just that section</li>
+                    <li>After getting recommendations, use <strong>"New Search"</strong> to start a fresh wizard session</li>
+                    <li>Your inputs are stored temporarily - closing the browser will clear all data</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Material Wizard Section -->
+        <div id="wizard" class="content-section">
+            <div class="wizard-container">
+                <div class="module-header">
+                    <h2>Material Selection Wizard</h2>
+                    <button class="reset-module-btn" onclick="resetWizard()">
+                        🔄 Reset Wizard
+                    </button>
+                </div>
+
+                <div class="info-box" style="margin-bottom: 2rem;">
+                    <strong>💡 Reset Options:</strong>
+                    <ul style="margin: 0.5rem 0 0 1.5rem;">
+                        <li><strong>Reset Wizard</strong> (top right) - Clears all wizard inputs and returns to Step 1</li>
+                        <li><strong>Clear This Step</strong> (bottom) - Clears only the current step's inputs</li>
+                        <li><strong>Reset All</strong> (page header) - Clears all inputs across the entire platform</li>
+                    </ul>
+                </div>
+
+                <!-- Progress Steps -->
+                <div class="wizard-progress">
+                    <div class="wizard-step active" id="step1-indicator">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Application</div>
+                    </div>
+                    <div class="wizard-step" id="step2-indicator">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Loading</div>
+                    </div>
+                    <div class="wizard-step" id="step3-indicator">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Environment</div>
+                    </div>
+                    <div class="wizard-step" id="step4-indicator">
+                        <div class="step-number">4</div>
+                        <div class="step-label">Manufacturing</div>
+                    </div>
+                    <div class="wizard-step" id="step5-indicator">
+                        <div class="step-number">5</div>
+                        <div class="step-label">Priorities</div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Application Context -->
+                <div id="step1" class="wizard-content">
+                    <h3>Step 1: Application Context</h3>
+                    <p style="color: #6c757d; margin-bottom: 2rem;">Tell us about your application</p>
+
+                    <div class="form-group">
+                        <label>Application Type *</label>
+                        <select id="applicationType" required onchange="updateApplicationInfo()">
+                            <option value="">-- Select Application Type --</option>
+                            
+                            <optgroup label="Rotating & Power Transmission">
+                                <option value="Shaft - Power Transmission">Shaft - Power Transmission</option>
+                                <option value="Shaft - Rotating Equipment">Shaft - Rotating Equipment</option>
+                                <option value="Gear - Spur/Helical">Gear - Spur/Helical</option>
+                                <option value="Gear - Bevel">Gear - Bevel</option>
+                                <option value="Gear - Worm">Gear - Worm</option>
+                                <option value="Bearing - Rolling Element">Bearing - Rolling Element</option>
+                                <option value="Bearing - Plain/Sleeve">Bearing - Plain/Sleeve</option>
+                                <option value="Coupling">Coupling</option>
+                                <option value="Sprocket">Sprocket</option>
+                                <option value="Pulley">Pulley</option>
+                            </optgroup>
+                            
+                            <optgroup label="Hydraulic & Pneumatic">
+                                <option value="Hydraulic Cylinder Rod">Hydraulic Cylinder Rod</option>
+                                <option value="Hydraulic Cylinder Barrel">Hydraulic Cylinder Barrel</option>
+                                <option value="Piston">Piston</option>
+                                <option value="Valve Body">Valve Body</option>
+                                <option value="Valve Stem">Valve Stem</option>
+                                <option value="Pump Housing">Pump Housing</option>
+                                <option value="Pump Impeller">Pump Impeller</option>
+                            </optgroup>
+                            
+                            <optgroup label="Structural Components">
+                                <option value="Beam - Structural">Beam - Structural</option>
+                                <option value="Column - Load Bearing">Column - Load Bearing</option>
+                                <option value="Truss Member">Truss Member</option>
+                                <option value="Frame - Vehicle/Equipment">Frame - Vehicle/Equipment</option>
+                                <option value="Bracket - Support">Bracket - Support</option>
+                                <option value="Chassis">Chassis</option>
+                                <option value="Roll Cage">Roll Cage</option>
+                            </optgroup>
+                            
+                            <optgroup label="Pressure Vessels & Piping">
+                                <option value="Pressure Vessel - Storage">Pressure Vessel - Storage</option>
+                                <option value="Pressure Vessel - Reactor">Pressure Vessel - Reactor</option>
+                                <option value="Pipe - High Pressure">Pipe - High Pressure</option>
+                                <option value="Pipe - Corrosive Service">Pipe - Corrosive Service</option>
+                                <option value="Heat Exchanger Tube">Heat Exchanger Tube</option>
+                                <option value="Boiler Tube">Boiler Tube</option>
+                                <option value="Tank - Atmospheric">Tank - Atmospheric</option>
+                            </optgroup>
+                            
+                            <optgroup label="Fasteners & Connections">
+                                <option value="Bolt - High Strength">Bolt - High Strength</option>
+                                <option value="Bolt - Standard">Bolt - Standard</option>
+                                <option value="Stud">Stud</option>
+                                <option value="Screw">Screw</option>
+                                <option value="Pin - Shear">Pin - Shear</option>
+                                <option value="Rivet">Rivet</option>
+                                <option value="Anchor Bolt">Anchor Bolt</option>
+                            </optgroup>
+                            
+                            <optgroup label="Springs & Elastic Elements">
+                                <option value="Compression Spring">Compression Spring</option>
+                                <option value="Extension Spring">Extension Spring</option>
+                                <option value="Torsion Spring">Torsion Spring</option>
+                                <option value="Leaf Spring">Leaf Spring</option>
+                                <option value="Belleville Washer">Belleville Washer</option>
+                            </optgroup>
+                            
+                            <optgroup label="Cutting & Forming Tools">
+                                <option value="Cutting Tool - Die">Cutting Tool - Die</option>
+                                <option value="Cutting Tool - Punch">Cutting Tool - Punch</option>
+                                <option value="Forming Die">Forming Die</option>
+                                <option value="Extrusion Die">Extrusion Die</option>
+                                <option value="Mold - Injection">Mold - Injection</option>
+                                <option value="Mold - Casting">Mold - Casting</option>
+                            </optgroup>
+                            
+                            <optgroup label="Aerospace Components">
+                                <option value="Wing Spar">Wing Spar</option>
+                                <option value="Fuselage Skin">Fuselage Skin</option>
+                                <option value="Landing Gear Component">Landing Gear Component</option>
+                                <option value="Engine Mount">Engine Mount</option>
+                                <option value="Control Surface">Control Surface</option>
+                            </optgroup>
+                            
+                            <optgroup label="Automotive Components">
+                                <option value="Crankshaft">Crankshaft</option>
+                                <option value="Connecting Rod">Connecting Rod</option>
+                                <option value="Axle">Axle</option>
+                                <option value="Suspension Arm">Suspension Arm</option>
+                                <option value="Brake Rotor">Brake Rotor</option>
+                                <option value="Wheel Hub">Wheel Hub</option>
+                                <option value="Drive Shaft">Drive Shaft</option>
+                            </optgroup>
+                            
+                            <optgroup label="Marine Components">
+                                <option value="Propeller Shaft">Propeller Shaft</option>
+                                <option value="Rudder Stock">Rudder Stock</option>
+                                <option value="Deck Fitting">Deck Fitting</option>
+                                <option value="Hull Plating">Hull Plating</option>
+                                <option value="Mooring Hardware">Mooring Hardware</option>
+                            </optgroup>
+                            
+                            <optgroup label="Medical Devices">
+                                <option value="Surgical Instrument">Surgical Instrument</option>
+                                <option value="Implant - Orthopedic">Implant - Orthopedic</option>
+                                <option value="Implant - Dental">Implant - Dental</option>
+                                <option value="Prosthetic Component">Prosthetic Component</option>
+                            </optgroup>
+                            
+                            <optgroup label="Mining & Heavy Equipment">
+                                <option value="Crusher Jaw">Crusher Jaw</option>
+                                <option value="Excavator Bucket Teeth">Excavator Bucket Teeth</option>
+                                <option value="Drill Rod">Drill Rod</option>
+                                <option value="Wear Plate">Wear Plate</option>
+                                <option value="Conveyor Roller">Conveyor Roller</option>
+                            </optgroup>
+                            
+                            <optgroup label="Electrical & Electronics">
+                                <option value="Electrical Connector Housing">Electrical Connector Housing</option>
+                                <option value="Heat Sink">Heat Sink</option>
+                                <option value="Busbar">Busbar</option>
+                                <option value="Transformer Core">Transformer Core</option>
+                            </optgroup>
+                            
+                            <optgroup label="General Purpose">
+                                <option value="Housing - Equipment">Housing - Equipment</option>
+                                <option value="Cover - Protective">Cover - Protective</option>
+                                <option value="Plate - Mounting">Plate - Mounting</option>
+                                <option value="Custom Component">Custom Component (Other)</option>
+                            </optgroup>
+                        </select>
+                        <small style="color: #6c757d; display: block; margin-top: 0.5rem;">
+                            Can't find your application? Select "Custom Component (Other)" and add details in Industry Sector
+                        </small>
+                    </div>
+
+                    <!-- Application Info Box - Dynamic based on selection -->
+                    <div id="applicationInfoBox" class="info-box" style="display: none; margin-top: 1rem;">
+                        <h4>📋 Application Guidance</h4>
+                        <p id="applicationGuidance"></p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Industry Sector</label>
+                        <select id="industrySector">
+                            <option value="">Select Industry</option>
+                            <option value="Aerospace">Aerospace</option>
+                            <option value="Automotive">Automotive</option>
+                            <option value="Construction">Construction</option>
+                            <option value="Energy - Oil & Gas">Energy - Oil & Gas</option>
+                            <option value="Energy - Power Generation">Energy - Power Generation</option>
+                            <option value="Energy - Renewable">Energy - Renewable (Wind, Solar)</option>
+                            <option value="Industrial Machinery">Industrial Machinery</option>
+                            <option value="Marine">Marine</option>
+                            <option value="Medical">Medical</option>
+                            <option value="Mining">Mining</option>
+                            <option value="Rail Transportation">Rail Transportation</option>
+                            <option value="Chemical Processing">Chemical Processing</option>
+                            <option value="Food & Beverage">Food & Beverage</option>
+                            <option value="Agriculture">Agriculture</option>
+                            <option value="Defense">Defense</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Component Type</label>
+                        <select id="componentType">
+                            <option value="">Select Component Type</option>
+                            <option value="Structural">Structural (Load-Bearing)</option>
+                            <option value="Rotating">Rotating / Dynamic</option>
+                            <option value="Pressure Vessel">Pressure Vessel / Containment</option>
+                            <option value="Fastener">Fastener / Connection</option>
+                            <option value="Housing">Housing / Enclosure</option>
+                            <option value="Wear Component">Wear Component</option>
+                            <option value="Thermal">Thermal Management</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Design Life (years)</label>
+                        <input type="number" id="designLife" placeholder="e.g., 10">
+                        <small style="color: #6c757d; display: block; margin-top: 0.5rem;">
+                            Typical: 5-10 years (machinery), 20-30 years (structural), 50+ years (infrastructure)
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Step 2: Loading Conditions -->
+                <div id="step2" class="wizard-content hidden">
+                    <h3>Step 2: Loading Conditions</h3>
+                    <p style="color: #6c757d; margin-bottom: 2rem;">Define the mechanical loads</p>
+
+                    <div class="form-group">
+                        <label>Load Type *</label>
+                        <select id="loadType" required>
+                            <option value="Static">Static</option>
+                            <option value="Dynamic">Dynamic</option>
+                            <option value="Cyclic">Cyclic/Fatigue</option>
+                            <option value="Impact">Impact/Shock</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Minimum Yield Strength (MPa)</label>
+                        <input type="number" id="minYieldStrength" placeholder="e.g., 500">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Safety Factor</label>
+                        <input type="number" id="safetyFactor" value="1.5" step="0.1">
+                    </div>
+                </div>
+
+                <!-- Step 3: Environmental Conditions -->
+                <div id="step3" class="wizard-content hidden">
+                    <h3>Step 3: Environmental Conditions</h3>
+                    <p style="color: #6c757d; margin-bottom: 2rem;">Specify the operating environment</p>
+
+                    <div class="form-group">
+                        <label>Environment</label>
+                        <select id="environment">
+                            <option value="">Select Environment</option>
+                            <option value="Indoor">Indoor</option>
+                            <option value="Outdoor">Outdoor</option>
+                            <option value="Marine">Marine</option>
+                            <option value="Chemical">Chemical</option>
+                            <option value="High Temperature">High Temperature</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Maximum Operating Temperature (°C)</label>
+                        <input type="number" id="maxTemp" placeholder="e.g., 80">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Corrosion Environment</label>
+                        <select id="corrosionEnv">
+                            <option value="">None / Not Applicable</option>
+                            <option value="Atmospheric">Atmospheric</option>
+                            <option value="Marine">Marine (Saltwater)</option>
+                            <option value="Chemical">Chemical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 4: Manufacturing -->
+                <div id="step4" class="wizard-content hidden">
+                    <h3>Step 4: Manufacturing Method</h3>
+                    <p style="color: #6c757d; margin-bottom: 2rem;">How will this be manufactured?</p>
+
+                    <div class="form-group">
+                        <label>Primary Manufacturing Process</label>
+                        <select id="manufacturingProcess">
+                            <option value="">Select Process</option>
+                            <option value="Machining">Machining</option>
+                            <option value="Welding">Welding</option>
+                            <option value="Forming">Forming/Bending</option>
+                            <option value="Casting">Casting</option>
+                            <option value="Forging">Forging</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 5: Priorities -->
+                <div id="step5" class="wizard-content hidden">
+                    <h3>Step 5: Constraints & Priorities</h3>
+                    <p style="color: #6c757d; margin-bottom: 2rem;">Define your optimization priorities</p>
+
+                    <div class="form-group">
+                        <label>Weight Sensitivity</label>
+                        <select id="weightSensitivity">
+                            <option value="Critical">Critical (Aerospace, Racing)</option>
+                            <option value="Important">Important</option>
+                            <option value="Moderate" selected>Moderate</option>
+                            <option value="Low">Low (Stationary equipment)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Optimization Priority</label>
+                        <select id="optimizationPriority">
+                            <option value="balanced" selected>Balanced</option>
+                            <option value="performance">Performance Critical</option>
+                            <option value="cost">Cost Optimized</option>
+                            <option value="aerospace">Aerospace (Weight Critical)</option>
+                            <option value="marine">Marine (Corrosion Critical)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="wizard-actions">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="previousStep()" style="display: none;">Previous</button>
+                    <button class="btn" id="clearStepBtn" onclick="resetCurrentStep()" style="background: #ffc107; color: #2c3e50;">
+                        🗑️ Clear This Step
+                    </button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">Next</button>
+                    <button class="btn btn-success" id="submitBtn" onclick="submitWizard()" style="display: none;">Get Recommendations</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="content-section">
+            <div class="results-container" id="resultsContainer">
+                <!-- Results will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Material Browser Section -->
+        <div id="browser" class="content-section">
+            <div class="module-header">
+                <h2>Material Database Browser</h2>
+                <button class="reset-module-btn" onclick="resetBrowserFilters()">
+                    🔄 Reset Filters
+                </button>
+            </div>
+
+            <div class="info-box" style="margin-bottom: 2rem;">
+                <strong>📊 Database Statistics:</strong>
+                <span id="totalMaterialsCount">63 materials</span> across 12 classes
+                <ul style="margin: 0.5rem 0 0 1.5rem;">
+                    <li><strong>Aluminum Alloys:</strong> 13 grades (1000, 2000, 3000, 5000, 6000, 7000 series)</li>
+                    <li><strong>Carbon Steels:</strong> 5 grades (Low, Medium, High carbon)</li>
+                    <li><strong>Alloy Steels:</strong> 5 grades (4130, 4140, 4340, 8620, 52100)</li>
+                    <li><strong>Stainless Steels:</strong> 9 grades (Austenitic, Martensitic, PH, Duplex)</li>
+                    <li><strong>Structural Steels:</strong> 4 grades (A36, HSLA, A514, Weathering)</li>
+                    <li><strong>Tool Steels:</strong> 6 grades (A2, D2, O1, H13, M2, S7)</li>
+                    <li><strong>Cast Irons:</strong> 5 grades (Gray, Ductile, ADI)</li>
+                    <li><strong>Wear-Resistant Steels:</strong> 3 grades (AR400, AR500, Hardox)</li>
+                    <li><strong>Copper Alloys:</strong> 5 grades (Pure Copper, Brass, Bronze)</li>
+                    <li><strong>Nickel Alloys:</strong> 4 grades (Inconel, Monel, Hastelloy)</li>
+                    <li><strong>Titanium Alloys:</strong> 2 grades (CP Ti, Ti-6Al-4V)</li>
+                    <li><strong>Magnesium Alloys:</strong> 2 grades (AZ31B, AZ80A)</li>
+                </ul>
+            </div>
+
+            <!-- Search and Filter Controls -->
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);">
+                <div class="form-group">
+                    <label>🔍 Search Materials</label>
+                    <input type="text" id="searchMaterials" placeholder="Search by name, grade, or family..." onkeyup="filterMaterials()" style="width: 100%;">
+                </div>
+
+                <div class="form-group">
+                    <label>Filter by Class</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem;">
+                        <button class="filter-chip active" data-class="All" onclick="filterByClass('All', this)">
+                            All (63)
+                        </button>
+                        <button class="filter-chip" data-class="Aluminum Alloy" onclick="filterByClass('Aluminum Alloy', this)">
+                            Aluminum (13)
+                        </button>
+                        <button class="filter-chip" data-class="Carbon Steel" onclick="filterByClass('Carbon Steel', this)">
+                            Carbon Steel (5)
+                        </button>
+                        <button class="filter-chip" data-class="Alloy Steel" onclick="filterByClass('Alloy Steel', this)">
+                            Alloy Steel (5)
+                        </button>
+                        <button class="filter-chip" data-class="Stainless Steel" onclick="filterByClass('Stainless Steel', this)">
+                            Stainless (9)
+                        </button>
+                        <button class="filter-chip" data-class="Structural Steel" onclick="filterByClass('Structural Steel', this)">
+                            Structural (4)
+                        </button>
+                        <button class="filter-chip" data-class="Tool Steel" onclick="filterByClass('Tool Steel', this)">
+                            Tool Steel (6)
+                        </button>
+                        <button class="filter-chip" data-class="Cast Iron" onclick="filterByClass('Cast Iron', this)">
+                            Cast Iron (5)
+                        </button>
+                        <button class="filter-chip" data-class="Wear-Resistant Steel" onclick="filterByClass('Wear-Resistant Steel', this)">
+                            Wear Steel (3)
+                        </button>
+                        <button class="filter-chip" data-class="Copper Alloy" onclick="filterByClass('Copper Alloy', this)">
+                            Copper (5)
+                        </button>
+                        <button class="filter-chip" data-class="Nickel Alloy" onclick="filterByClass('Nickel Alloy', this)">
+                            Nickel (4)
+                        </button>
+                        <button class="filter-chip" data-class="Titanium Alloy" onclick="filterByClass('Titanium Alloy', this)">
+                            Titanium (2)
+                        </button>
+                        <button class="filter-chip" data-class="Magnesium Alloy" onclick="filterByClass('Magnesium Alloy', this)">
+                            Magnesium (2)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Sort By</label>
+                    <select id="sortMaterials" onchange="sortMaterials()" style="width: 100%;">
+                        <option value="name">Name (A-Z)</option>
+                        <option value="strength-high">Strength (High to Low)</option>
+                        <option value="strength-low">Strength (Low to High)</option>
+                        <option value="cost-low">Cost (Low to High)</option>
+                        <option value="cost-high">Cost (High to Low)</option>
+                        <option value="density-low">Density (Low to High)</option>
+                        <option value="density-high">Density (High to High)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="materialCount" style="text-align: center; color: #6c757d; margin-bottom: 1rem; font-weight: 600;">
+                Showing <span id="shownCount">63</span> of <span id="totalCount">63</span> materials
+            </div>
+
+            <div class="materials-grid" id="materialsGrid">
+                <!-- Materials will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Failure Analysis Section -->
+        <div id="failure" class="content-section">
+            <div class="module-header">
+                <h2>Material Failure Analysis</h2>
+                <button class="reset-module-btn" onclick="resetFailureAnalysis()">
+                    🔄 Reset Analysis
+                </button>
+            </div>
+            
+            <div class="form-group">
+                <label>Describe the Failure *</label>
+                <textarea id="failureDescription" rows="6" placeholder="Describe what happened (e.g., 'Component developed cracks after 6 months of cyclic loading')"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Current Material (Optional)</label>
+                <select id="currentMaterial">
+                    <option value="">-- Select Current Material --</option>
+                    
+                    <optgroup label="Carbon Steels">
+                        <option value="AISI 1018">AISI 1018 Low Carbon Steel</option>
+                        <option value="AISI 1020">AISI 1020 Low Carbon Steel</option>
+                        <option value="AISI 1045">AISI 1045 Medium Carbon Steel</option>
+                        <option value="AISI 1060">AISI 1060 High Carbon Steel</option>
+                        <option value="AISI 1095">AISI 1095 High Carbon Steel</option>
+                    </optgroup>
+                    
+                    <optgroup label="Alloy Steels">
+                        <option value="AISI 4130">AISI 4130 Chromoly Steel</option>
+                        <option value="AISI 4140">AISI 4140 Alloy Steel</option>
+                        <option value="AISI 4340">AISI 4340 Alloy Steel</option>
+                        <option value="AISI 8620">AISI 8620 Alloy Steel</option>
+                        <option value="52100">52100 Bearing Steel</option>
+                    </optgroup>
+                    
+                    <optgroup label="Stainless Steels">
+                        <option value="301">301 Stainless Steel</option>
+                        <option value="304">304 Stainless Steel</option>
+                        <option value="310">310 Stainless Steel</option>
+                        <option value="316">316 Stainless Steel</option>
+                        <option value="316L">316L Stainless Steel</option>
+                        <option value="321">321 Stabilized Stainless Steel</option>
+                        <option value="410">410 Stainless Steel</option>
+                        <option value="17-4 PH">17-4 PH Stainless Steel</option>
+                        <option value="2205 Duplex">2205 Duplex Stainless Steel</option>
+                    </optgroup>
+                    
+                    <optgroup label="Structural Steels">
+                        <option value="A36">A36 Structural Steel</option>
+                        <option value="A572 Grade 50">A572 Grade 50 HSLA</option>
+                        <option value="A514 Grade B">A514 Grade B High Strength Steel</option>
+                        <option value="COR-TEN A">COR-TEN A Weathering Steel</option>
+                    </optgroup>
+                    
+                    <optgroup label="Tool Steels">
+                        <option value="A2">A2 Tool Steel</option>
+                        <option value="D2">D2 Tool Steel</option>
+                        <option value="O1">O1 Tool Steel</option>
+                        <option value="H13">H13 Hot Work Tool Steel</option>
+                        <option value="M2">M2 High Speed Steel</option>
+                        <option value="S7">S7 Shock-Resisting Tool Steel</option>
+                    </optgroup>
+                    
+                    <optgroup label="Cast Irons">
+                        <option value="Gray Iron Class 30">Gray Cast Iron - Class 30</option>
+                        <option value="Gray Iron Class 40">Gray Cast Iron - Class 40</option>
+                        <option value="Ductile Iron 65-45-12">Ductile Iron 65-45-12</option>
+                        <option value="Ductile Iron 80-55-06">Ductile Iron 80-55-06</option>
+                        <option value="ADI">Austempered Ductile Iron (ADI)</option>
+                    </optgroup>
+                    
+                    <optgroup label="Wear-Resistant Steels">
+                        <option value="AR400">AR400 Abrasion Resistant Steel</option>
+                        <option value="AR500">AR500 Abrasion Resistant Steel</option>
+                        <option value="Hardox 450">Hardox 450</option>
+                    </optgroup>
+                    
+                    <optgroup label="Aluminum Alloys">
+                        <option value="1100">1100 Aluminum</option>
+                        <option value="2024-T3">2024-T3 Aluminum</option>
+                        <option value="2024-T4">2024-T4 Aluminum</option>
+                        <option value="3003">3003 Aluminum</option>
+                        <option value="5052-H32">5052-H32 Aluminum</option>
+                        <option value="5083-H116">5083-H116 Aluminum</option>
+                        <option value="5086-H32">5086-H32 Aluminum</option>
+                        <option value="6061-T6">6061-T6 Aluminum</option>
+                        <option value="6063-T5">6063-T5 Aluminum</option>
+                        <option value="6082-T6">6082-T6 Aluminum</option>
+                        <option value="7075-T6">7075-T6 Aluminum</option>
+                        <option value="7050-T7451">7050-T7451 Aluminum</option>
+                        <option value="7068-T6">7068-T6 Aluminum</option>
+                    </optgroup>
+                    
+                    <optgroup label="Copper Alloys">
+                        <option value="C110">C110 Copper (ETP)</option>
+                        <option value="C260">C260 Cartridge Brass (70/30)</option>
+                        <option value="C360">C360 Free-Cutting Brass</option>
+                        <option value="C932">C932 Bearing Bronze (SAE 660)</option>
+                        <option value="C954">Aluminum Bronze C954</option>
+                    </optgroup>
+                    
+                    <optgroup label="Nickel Alloys">
+                        <option value="Inconel 600">Inconel 600</option>
+                        <option value="Inconel 718">Inconel 718</option>
+                        <option value="Monel 400">Monel 400</option>
+                        <option value="Hastelloy C-276">Hastelloy C-276</option>
+                    </optgroup>
+                    
+                    <optgroup label="Titanium Alloys">
+                        <option value="Ti Grade 2">Commercially Pure Titanium (Grade 2)</option>
+                        <option value="Ti-6Al-4V">Ti-6Al-4V (Grade 5)</option>
+                    </optgroup>
+                    
+                    <optgroup label="Magnesium Alloys">
+                        <option value="AZ31B">AZ31B Magnesium</option>
+                        <option value="AZ80A">AZ80A Magnesium</option>
+                    </optgroup>
+                </select>
+                <small style="color: #6c757d; display: block; margin-top: 0.5rem;">
+                    Selecting the failed material helps provide more specific recommendations
+                </small>
+            </div>
+
+            <div style="background: #e3f2fd; border-left: 4px solid #2196F3; padding: 1.5rem; margin: 1.5rem 0; border-radius: 8px;">
+                <h4 style="color: #1976D2; margin-bottom: 1rem;">💡 Example Failure Descriptions</h4>
+                <p style="color: #1976D2; margin-bottom: 1rem; font-weight: 600;">Click any example to use it:</p>
+                <div style="display: grid; gap: 0.75rem;">
+                    <button onclick="setFailureExample('brittle')" style="text-align: left; padding: 0.75rem; background: white; border: 2px solid #2196F3; border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        <strong>Brittle Fracture:</strong> "The shaft suddenly fractured with no warning during normal operation. The break surface is grainy and shows no plastic deformation."
+                    </button>
+                    <button onclick="setFailureExample('fatigue')" style="text-align: left; padding: 0.75rem; background: white; border: 2px solid #2196F3; border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        <strong>Fatigue:</strong> "Cracks appeared after 50,000 cycles of repeated loading. Beach marks visible on fracture surface. Failed at stress below yield strength."
+                    </button>
+                    <button onclick="setFailureExample('corrosion')" style="text-align: left; padding: 0.75rem; background: white; border: 2px solid #2196F3; border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        <strong>Corrosion:</strong> "Extensive rust and pitting appeared on exposed surfaces after 6 months in marine environment. Material thickness reduced significantly."
+                    </button>
+                    <button onclick="setFailureExample('wear')" style="text-align: left; padding: 0.75rem; background: white; border: 2px solid #2196F3; border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        <strong>Wear:</strong> "Bearing surfaces show scoring and galling. Significant material loss from sliding contact. Component dimensions out of tolerance."
+                    </button>
+                    <button onclick="setFailureExample('creep')" style="text-align: left; padding: 0.75rem; background: white; border: 2px solid #2196F3; border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        <strong>Creep:</strong> "Component elongated and sagged over time at 450°C. Permanent deformation occurred even though stress was below yield strength."
+                    </button>
+                    <button onclick="setFailureExample('scc')" style="text-align: left; padding: 0.75rem; background: white; border: 2px solid #2196F3; border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        <strong>Stress Corrosion Cracking:</strong> "Fine cracks appeared in stainless steel tank exposed to chloride solution. Cracks perpendicular to stress direction."
+                    </button>
+                </div>
+            </div>
+
+            <button class="btn btn-success" onclick="analyzeFailure()">Analyze Failure</button>
+
+            <div id="failureResults" style="margin-top: 2rem;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive Industrial & Heavy Engineering Materials Database
+        // Total: 60+ materials across all major engineering categories
+        const MATERIALS_DATABASE = [
+            // ========== CARBON STEELS ==========
+            {
+                id: 1,
+                name: "AISI 1018 Low Carbon Steel",
+                class: "Carbon Steel",
+                family: "Low Carbon Steel",
+                grade: "1018",
+                yieldStrength: 370,
+                tensileStrength: 440,
+                hardness: 126,
+                hardnessType: "HB",
+                density: 7870,
+                maxTemp: 425,
+                machinability: 70,
+                weldability: "Excellent",
+                corrosionRating: "Poor",
+                cost: 1.80,
+                description: "Most common low-carbon steel, excellent weldability"
+            },
+            {
+                id: 2,
+                name: "AISI 1020 Low Carbon Steel",
+                class: "Carbon Steel",
+                family: "Low Carbon Steel",
+                grade: "1020",
+                yieldStrength: 295,
+                tensileStrength: 395,
+                hardness: 111,
+                hardnessType: "HB",
+                density: 7870,
+                maxTemp: 425,
+                machinability: 72,
+                weldability: "Excellent",
+                corrosionRating: "Poor",
+                cost: 1.75,
+                description: "Good for carburizing, excellent formability"
+            },
+            {
+                id: 3,
+                name: "AISI 1045 Medium Carbon Steel",
+                class: "Carbon Steel",
+                family: "Medium Carbon Steel",
+                grade: "1045",
+                yieldStrength: 530,
+                tensileStrength: 625,
+                hardness: 170,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 425,
+                machinability: 75,
+                weldability: "Good",
+                corrosionRating: "Fair",
+                cost: 2.50,
+                description: "Versatile medium-carbon steel, good strength"
+            },
+            {
+                id: 4,
+                name: "AISI 1060 High Carbon Steel",
+                class: "Carbon Steel",
+                family: "High Carbon Steel",
+                grade: "1060",
+                yieldStrength: 580,
+                tensileStrength: 680,
+                hardness: 200,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 400,
+                machinability: 50,
+                weldability: "Fair",
+                corrosionRating: "Fair",
+                cost: 2.80,
+                description: "High strength, used for springs and wire"
+            },
+            {
+                id: 5,
+                name: "AISI 1095 High Carbon Steel",
+                class: "Carbon Steel",
+                family: "High Carbon Steel",
+                grade: "1095",
+                yieldStrength: 620,
+                tensileStrength: 760,
+                hardness: 220,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 400,
+                machinability: 45,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 3.00,
+                description: "Very high carbon, excellent for cutting tools"
+            },
+            
+            // ========== ALLOY STEELS ==========
+            {
+                id: 6,
+                name: "AISI 4130 Chromoly Steel",
+                class: "Alloy Steel",
+                family: "Chromium-Molybdenum Steel",
+                grade: "4130",
+                yieldStrength: 460,
+                tensileStrength: 560,
+                hardness: 165,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 425,
+                machinability: 70,
+                weldability: "Good",
+                corrosionRating: "Fair",
+                cost: 3.50,
+                description: "Excellent strength-to-weight, aerospace grade"
+            },
+            {
+                id: 7,
+                name: "AISI 4140 Alloy Steel",
+                class: "Alloy Steel",
+                family: "Chromium-Molybdenum Steel",
+                grade: "4140",
+                yieldStrength: 655,
+                tensileStrength: 800,
+                hardness: 235,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 480,
+                machinability: 65,
+                weldability: "Fair",
+                corrosionRating: "Fair",
+                cost: 3.20,
+                description: "Most popular alloy steel, excellent toughness"
+            },
+            {
+                id: 8,
+                name: "AISI 4340 Alloy Steel",
+                class: "Alloy Steel",
+                family: "Nickel-Chromium-Molybdenum Steel",
+                grade: "4340",
+                yieldStrength: 860,
+                tensileStrength: 980,
+                hardness: 280,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 425,
+                machinability: 55,
+                weldability: "Fair",
+                corrosionRating: "Fair",
+                cost: 4.50,
+                description: "Ultra-high strength, aircraft quality"
+            },
+            {
+                id: 9,
+                name: "AISI 8620 Alloy Steel",
+                class: "Alloy Steel",
+                family: "Nickel-Chromium-Molybdenum Steel",
+                grade: "8620",
+                yieldStrength: 435,
+                tensileStrength: 605,
+                hardness: 160,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 400,
+                machinability: 65,
+                weldability: "Good",
+                corrosionRating: "Fair",
+                cost: 3.80,
+                description: "Excellent for carburizing, high core toughness"
+            },
+            {
+                id: 10,
+                name: "AISI 52100 Bearing Steel",
+                class: "Alloy Steel",
+                family: "High-Carbon Chromium Steel",
+                grade: "52100",
+                yieldStrength: 380,
+                tensileStrength: 690,
+                hardness: 197,
+                hardnessType: "HB",
+                density: 7810,
+                maxTemp: 200,
+                machinability: 50,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 4.20,
+                description: "Standard bearing steel, excellent wear resistance"
+            },
+            
+            // ========== STAINLESS STEELS ==========
+            {
+                id: 11,
+                name: "304 Stainless Steel",
+                class: "Stainless Steel",
+                family: "Austenitic Stainless",
+                grade: "304",
+                yieldStrength: 215,
+                tensileStrength: 505,
+                hardness: 123,
+                hardnessType: "HB",
+                density: 8000,
+                maxTemp: 870,
+                machinability: 45,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 5.50,
+                description: "Most common stainless, excellent corrosion resistance"
+            },
+            {
+                id: 12,
+                name: "316 Stainless Steel",
+                class: "Stainless Steel",
+                family: "Austenitic Stainless",
+                grade: "316",
+                yieldStrength: 205,
+                tensileStrength: 515,
+                hardness: 146,
+                hardnessType: "HB",
+                density: 8000,
+                maxTemp: 870,
+                machinability: 42,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 6.80,
+                description: "Marine grade, superior corrosion resistance"
+            },
+            {
+                id: 13,
+                name: "316L Stainless Steel",
+                class: "Stainless Steel",
+                family: "Austenitic Stainless",
+                grade: "316L",
+                yieldStrength: 170,
+                tensileStrength: 485,
+                hardness: 140,
+                hardnessType: "HB",
+                density: 8000,
+                maxTemp: 870,
+                machinability: 42,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 7.00,
+                description: "Low carbon 316, excellent weldability"
+            },
+            {
+                id: 14,
+                name: "410 Stainless Steel",
+                class: "Stainless Steel",
+                family: "Martensitic Stainless",
+                grade: "410",
+                yieldStrength: 275,
+                tensileStrength: 485,
+                hardness: 155,
+                hardnessType: "HB",
+                density: 7750,
+                maxTemp: 815,
+                machinability: 55,
+                weldability: "Fair",
+                corrosionRating: "Good",
+                cost: 4.80,
+                description: "Heat-treatable, magnetic, good strength"
+            },
+            {
+                id: 15,
+                name: "17-4 PH Stainless Steel",
+                class: "Stainless Steel",
+                family: "Precipitation Hardening Stainless",
+                grade: "17-4 PH",
+                yieldStrength: 1070,
+                tensileStrength: 1170,
+                hardness: 360,
+                hardnessType: "HB",
+                density: 7810,
+                maxTemp: 315,
+                machinability: 50,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 8.50,
+                description: "Very high strength stainless, aerospace grade"
+            },
+            {
+                id: 16,
+                name: "2205 Duplex Stainless Steel",
+                class: "Stainless Steel",
+                family: "Duplex Stainless",
+                grade: "2205",
+                yieldStrength: 450,
+                tensileStrength: 655,
+                hardness: 215,
+                hardnessType: "HB",
+                density: 7800,
+                maxTemp: 315,
+                machinability: 50,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 7.20,
+                description: "Excellent pitting resistance, high strength"
+            },
+            
+            // ========== ALUMINUM ALLOYS - 1000 SERIES ==========
+            {
+                id: 17,
+                name: "1100 Aluminum",
+                class: "Aluminum Alloy",
+                family: "1000 Series (Pure Al)",
+                grade: "1100",
+                yieldStrength: 34,
+                tensileStrength: 90,
+                hardness: 23,
+                hardnessType: "HB",
+                density: 2710,
+                maxTemp: 175,
+                machinability: 85,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 3.80,
+                description: "99% pure aluminum, excellent formability"
+            },
+            
+            // ========== ALUMINUM ALLOYS - 2000 SERIES ==========
+            {
+                id: 18,
+                name: "2024-T3 Aluminum",
+                class: "Aluminum Alloy",
+                family: "2000 Series (Al-Cu)",
+                grade: "2024-T3",
+                yieldStrength: 345,
+                tensileStrength: 485,
+                hardness: 120,
+                hardnessType: "HB",
+                density: 2780,
+                maxTemp: 150,
+                machinability: 70,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 5.50,
+                description: "High strength aircraft alloy, excellent fatigue"
+            },
+            {
+                id: 19,
+                name: "2024-T4 Aluminum",
+                class: "Aluminum Alloy",
+                family: "2000 Series (Al-Cu)",
+                grade: "2024-T4",
+                yieldStrength: 290,
+                tensileStrength: 470,
+                hardness: 120,
+                hardnessType: "HB",
+                density: 2780,
+                maxTemp: 150,
+                machinability: 70,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 5.40,
+                description: "Aircraft alloy, good formability"
+            },
+            
+            // ========== ALUMINUM ALLOYS - 3000 SERIES ==========
+            {
+                id: 20,
+                name: "3003 Aluminum",
+                class: "Aluminum Alloy",
+                family: "3000 Series (Al-Mn)",
+                grade: "3003",
+                yieldStrength: 110,
+                tensileStrength: 130,
+                hardness: 28,
+                hardnessType: "HB",
+                density: 2730,
+                maxTemp: 200,
+                machinability: 80,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 4.00,
+                description: "General purpose, excellent corrosion resistance"
+            },
+            
+            // ========== ALUMINUM ALLOYS - 5000 SERIES ==========
+            {
+                id: 21,
+                name: "5052-H32 Aluminum",
+                class: "Aluminum Alloy",
+                family: "5000 Series (Al-Mg)",
+                grade: "5052-H32",
+                yieldStrength: 195,
+                tensileStrength: 230,
+                hardness: 60,
+                hardnessType: "HB",
+                density: 2680,
+                maxTemp: 200,
+                machinability: 75,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 4.50,
+                description: "Marine grade, excellent saltwater resistance"
+            },
+            {
+                id: 22,
+                name: "5083-H116 Aluminum",
+                class: "Aluminum Alloy",
+                family: "5000 Series (Al-Mg)",
+                grade: "5083-H116",
+                yieldStrength: 215,
+                tensileStrength: 305,
+                hardness: 75,
+                hardnessType: "HB",
+                density: 2650,
+                maxTemp: 200,
+                machinability: 60,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 5.00,
+                description: "High strength marine alloy, excellent weldability"
+            },
+            {
+                id: 23,
+                name: "5086-H32 Aluminum",
+                class: "Aluminum Alloy",
+                family: "5000 Series (Al-Mg)",
+                grade: "5086-H32",
+                yieldStrength: 205,
+                tensileStrength: 290,
+                hardness: 70,
+                hardnessType: "HB",
+                density: 2660,
+                maxTemp: 200,
+                machinability: 65,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 4.80,
+                description: "Marine applications, good formability"
+            },
+            
+            // ========== ALUMINUM ALLOYS - 6000 SERIES ==========
+            {
+                id: 24,
+                name: "6061-T6 Aluminum",
+                class: "Aluminum Alloy",
+                family: "6000 Series (Al-Mg-Si)",
+                grade: "6061-T6",
+                yieldStrength: 276,
+                tensileStrength: 310,
+                hardness: 95,
+                hardnessType: "HB",
+                density: 2700,
+                maxTemp: 200,
+                machinability: 90,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 4.20,
+                description: "Most versatile aluminum, excellent machinability"
+            },
+            {
+                id: 25,
+                name: "6063-T5 Aluminum",
+                class: "Aluminum Alloy",
+                family: "6000 Series (Al-Mg-Si)",
+                grade: "6063-T5",
+                yieldStrength: 145,
+                tensileStrength: 185,
+                hardness: 60,
+                hardnessType: "HB",
+                density: 2700,
+                maxTemp: 200,
+                machinability: 85,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 3.90,
+                description: "Architectural aluminum, excellent extrudability"
+            },
+            {
+                id: 26,
+                name: "6082-T6 Aluminum",
+                class: "Aluminum Alloy",
+                family: "6000 Series (Al-Mg-Si)",
+                grade: "6082-T6",
+                yieldStrength: 255,
+                tensileStrength: 290,
+                hardness: 90,
+                hardnessType: "HB",
+                density: 2710,
+                maxTemp: 200,
+                machinability: 85,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 4.40,
+                description: "European equivalent to 6061, high strength"
+            },
+            
+            // ========== ALUMINUM ALLOYS - 7000 SERIES ==========
+            {
+                id: 27,
+                name: "7075-T6 Aluminum",
+                class: "Aluminum Alloy",
+                family: "7000 Series (Al-Zn)",
+                grade: "7075-T6",
+                yieldStrength: 505,
+                tensileStrength: 572,
+                hardness: 150,
+                hardnessType: "HB",
+                density: 2810,
+                maxTemp: 120,
+                machinability: 70,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 6.50,
+                description: "Highest strength aluminum, aerospace grade"
+            },
+            {
+                id: 28,
+                name: "7050-T7451 Aluminum",
+                class: "Aluminum Alloy",
+                family: "7000 Series (Al-Zn)",
+                grade: "7050-T7451",
+                yieldStrength: 470,
+                tensileStrength: 530,
+                hardness: 140,
+                hardnessType: "HB",
+                density: 2830,
+                maxTemp: 120,
+                machinability: 65,
+                weldability: "Poor",
+                corrosionRating: "Good",
+                cost: 7.00,
+                description: "Aircraft structural, better corrosion than 7075"
+            },
+            {
+                id: 29,
+                name: "7068-T6 Aluminum",
+                class: "Aluminum Alloy",
+                family: "7000 Series (Al-Zn)",
+                grade: "7068-T6",
+                yieldStrength: 655,
+                tensileStrength: 710,
+                hardness: 180,
+                hardnessType: "HB",
+                density: 2850,
+                maxTemp: 120,
+                machinability: 60,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 8.00,
+                description: "Ultra-high strength, highest strength aluminum"
+            },
+            
+            // ========== TOOL STEELS ==========
+            {
+                id: 30,
+                name: "A2 Tool Steel",
+                class: "Tool Steel",
+                family: "Air-Hardening Tool Steel",
+                grade: "A2",
+                yieldStrength: 345,
+                tensileStrength: 550,
+                hardness: 200,
+                hardnessType: "HB",
+                density: 7860,
+                maxTemp: 230,
+                machinability: 50,
+                weldability: "Poor",
+                corrosionRating: "Poor",
+                cost: 6.50,
+                description: "General purpose tool steel, good toughness"
+            },
+            {
+                id: 31,
+                name: "D2 Tool Steel",
+                class: "Tool Steel",
+                family: "High-Carbon High-Chromium",
+                grade: "D2",
+                yieldStrength: 380,
+                tensileStrength: 620,
+                hardness: 220,
+                hardnessType: "HB",
+                density: 7700,
+                maxTemp: 425,
+                machinability: 45,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 7.20,
+                description: "Excellent wear resistance, semi-stainless"
+            },
+            {
+                id: 32,
+                name: "O1 Tool Steel",
+                class: "Tool Steel",
+                family: "Oil-Hardening Tool Steel",
+                grade: "O1",
+                yieldStrength: 340,
+                tensileStrength: 520,
+                hardness: 190,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 220,
+                machinability: 55,
+                weldability: "Poor",
+                corrosionRating: "Poor",
+                cost: 5.80,
+                description: "Easy to machine and heat treat, economical"
+            },
+            
+            // ========== TITANIUM ALLOYS ==========
+            {
+                id: 33,
+                name: "Ti-6Al-4V (Grade 5)",
+                class: "Titanium Alloy",
+                family: "Alpha-Beta Titanium",
+                grade: "Grade 5",
+                yieldStrength: 880,
+                tensileStrength: 950,
+                hardness: 334,
+                hardnessType: "HB",
+                density: 4430,
+                maxTemp: 400,
+                machinability: 40,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 25.00,
+                description: "Most common titanium alloy, aerospace standard"
+            },
+            {
+                id: 34,
+                name: "Commercially Pure Titanium (Grade 2)",
+                class: "Titanium Alloy",
+                family: "Pure Titanium",
+                grade: "Grade 2",
+                yieldStrength: 275,
+                tensileStrength: 345,
+                hardness: 200,
+                hardnessType: "HB",
+                density: 4510,
+                maxTemp: 300,
+                machinability: 45,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 18.00,
+                description: "Excellent corrosion resistance, most common CP grade"
+            },
+            
+            // ========== CAST IRONS ==========
+            {
+                id: 35,
+                name: "Gray Cast Iron - Class 30",
+                class: "Cast Iron",
+                family: "Gray Cast Iron",
+                grade: "ASTM A48 Class 30",
+                yieldStrength: 0,  // Not applicable - fractures in compression
+                tensileStrength: 207,
+                hardness: 156,
+                hardnessType: "HB",
+                density: 7200,
+                maxTemp: 400,
+                machinability: 85,
+                weldability: "Poor",
+                corrosionRating: "Good",
+                cost: 1.20,
+                description: "Excellent damping, low cost, good machinability"
+            },
+            {
+                id: 36,
+                name: "Gray Cast Iron - Class 40",
+                class: "Cast Iron",
+                family: "Gray Cast Iron",
+                grade: "ASTM A48 Class 40",
+                yieldStrength: 0,
+                tensileStrength: 276,
+                hardness: 201,
+                hardnessType: "HB",
+                density: 7200,
+                maxTemp: 400,
+                machinability: 80,
+                weldability: "Poor",
+                corrosionRating: "Good",
+                cost: 1.25,
+                description: "Higher strength gray iron, machine bases and housings"
+            },
+            {
+                id: 37,
+                name: "Ductile Iron - 65-45-12",
+                class: "Cast Iron",
+                family: "Ductile Iron (Nodular)",
+                grade: "ASTM A536 65-45-12",
+                yieldStrength: 310,
+                tensileStrength: 448,
+                hardness: 170,
+                hardnessType: "HB",
+                density: 7100,
+                maxTemp: 400,
+                machinability: 75,
+                weldability: "Fair",
+                corrosionRating: "Good",
+                cost: 1.40,
+                description: "Ductile cast iron, good strength and toughness"
+            },
+            {
+                id: 38,
+                name: "Ductile Iron - 80-55-06",
+                class: "Cast Iron",
+                family: "Ductile Iron (Nodular)",
+                grade: "ASTM A536 80-55-06",
+                yieldStrength: 379,
+                tensileStrength: 552,
+                hardness: 197,
+                hardnessType: "HB",
+                density: 7100,
+                maxTemp: 400,
+                machinability: 70,
+                weldability: "Fair",
+                corrosionRating: "Good",
+                cost: 1.50,
+                description: "High strength ductile iron for heavy duty applications"
+            },
+            {
+                id: 39,
+                name: "Austempered Ductile Iron (ADI)",
+                class: "Cast Iron",
+                family: "Austempered Ductile Iron",
+                grade: "ASTM A897 Grade 2",
+                yieldStrength: 690,
+                tensileStrength: 965,
+                hardness: 302,
+                hardnessType: "HB",
+                density: 7100,
+                maxTemp: 300,
+                machinability: 40,
+                weldability: "Poor",
+                corrosionRating: "Good",
+                cost: 2.80,
+                description: "High strength, excellent wear resistance, gears and heavy components"
+            },
+            
+            // ========== STRUCTURAL STEELS ==========
+            {
+                id: 40,
+                name: "A36 Structural Steel",
+                class: "Structural Steel",
+                family: "Carbon Structural Steel",
+                grade: "ASTM A36",
+                yieldStrength: 250,
+                tensileStrength: 400,
+                hardness: 120,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 425,
+                machinability: 72,
+                weldability: "Excellent",
+                corrosionRating: "Poor",
+                cost: 1.60,
+                description: "Most common structural steel, construction and fabrication"
+            },
+            {
+                id: 41,
+                name: "A572 Grade 50 HSLA",
+                class: "Structural Steel",
+                family: "High-Strength Low-Alloy Steel",
+                grade: "ASTM A572 Gr. 50",
+                yieldStrength: 345,
+                tensileStrength: 450,
+                hardness: 140,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 425,
+                machinability: 70,
+                weldability: "Excellent",
+                corrosionRating: "Fair",
+                cost: 1.80,
+                description: "High strength structural steel, bridges and buildings"
+            },
+            {
+                id: 42,
+                name: "A514 Grade B High Strength Steel",
+                class: "Structural Steel",
+                family: "Quenched & Tempered Alloy Steel",
+                grade: "ASTM A514 Gr. B",
+                yieldStrength: 690,
+                tensileStrength: 760,
+                hardness: 235,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 400,
+                machinability: 60,
+                weldability: "Good",
+                corrosionRating: "Fair",
+                cost: 2.90,
+                description: "Very high strength structural steel, heavy equipment"
+            },
+            {
+                id: 43,
+                name: "Weathering Steel - COR-TEN A",
+                class: "Structural Steel",
+                family: "Weathering Steel (Atmospheric Corrosion Resistant)",
+                grade: "ASTM A588",
+                yieldStrength: 345,
+                tensileStrength: 485,
+                hardness: 145,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 425,
+                machinability: 68,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 2.20,
+                description: "Self-protecting rust patina, outdoor structures"
+            },
+            
+            // ========== WEAR-RESISTANT STEELS ==========
+            {
+                id: 44,
+                name: "AR400 Abrasion Resistant Steel",
+                class: "Wear-Resistant Steel",
+                family: "Abrasion Resistant Steel",
+                grade: "AR400",
+                yieldStrength: 1000,
+                tensileStrength: 1250,
+                hardness: 400,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 400,
+                machinability: 35,
+                weldability: "Fair",
+                corrosionRating: "Fair",
+                cost: 3.20,
+                description: "Hard wear plate, mining and crushing equipment"
+            },
+            {
+                id: 45,
+                name: "AR500 Abrasion Resistant Steel",
+                class: "Wear-Resistant Steel",
+                family: "Abrasion Resistant Steel",
+                grade: "AR500",
+                yieldStrength: 1250,
+                tensileStrength: 1550,
+                hardness: 500,
+                hardnessType: "HB",
+                density: 7850,
+                maxTemp: 400,
+                machinability: 25,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 3.80,
+                description: "Ultra-hard wear plate, severe abrasion applications"
+            },
+            {
+                id: 46,
+                name: "Hardox 450",
+                class: "Wear-Resistant Steel",
+                family: "Abrasion Resistant Steel",
+                grade: "Hardox 450",
+                yieldStrength: 1200,
+                tensileStrength: 1400,
+                hardness: 450,
+                hardnessType: "HB",
+                density: 7800,
+                maxTemp: 400,
+                machinability: 30,
+                weldability: "Good",
+                corrosionRating: "Fair",
+                cost: 4.20,
+                description: "Premium wear plate, excellent toughness and weldability"
+            },
+            
+            // ========== STAINLESS STEELS (Additional) ==========
+            {
+                id: 47,
+                name: "301 Stainless Steel",
+                class: "Stainless Steel",
+                family: "Austenitic Stainless",
+                grade: "301",
+                yieldStrength: 205,
+                tensileStrength: 515,
+                hardness: 150,
+                hardnessType: "HB",
+                density: 8030,
+                maxTemp: 870,
+                machinability: 45,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 5.80,
+                description: "High work hardening rate, spring applications"
+            },
+            {
+                id: 48,
+                name: "310 Stainless Steel",
+                class: "Stainless Steel",
+                family: "Austenitic Stainless",
+                grade: "310",
+                yieldStrength: 205,
+                tensileStrength: 515,
+                hardness: 150,
+                hardnessType: "HB",
+                density: 8000,
+                maxTemp: 1150,
+                machinability: 40,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 8.50,
+                description: "Excellent high temperature oxidation resistance"
+            },
+            {
+                id: 49,
+                name: "321 Stabilized Stainless Steel",
+                class: "Stainless Steel",
+                family: "Austenitic Stainless",
+                grade: "321",
+                yieldStrength: 205,
+                tensileStrength: 515,
+                hardness: 150,
+                hardnessType: "HB",
+                density: 8000,
+                maxTemp: 900,
+                machinability: 45,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 6.80,
+                description: "Titanium stabilized, resists intergranular corrosion"
+            },
+            
+            // ========== COPPER ALLOYS ==========
+            {
+                id: 50,
+                name: "C110 Copper (ETP)",
+                class: "Copper Alloy",
+                family: "Pure Copper",
+                grade: "C110 (ETP)",
+                yieldStrength: 69,
+                tensileStrength: 220,
+                hardness: 45,
+                hardnessType: "HB",
+                density: 8940,
+                maxTemp: 200,
+                machinability: 20,
+                weldability: "Fair",
+                corrosionRating: "Excellent",
+                cost: 9.50,
+                description: "99.9% pure copper, electrical conductivity"
+            },
+            {
+                id: 51,
+                name: "C260 Cartridge Brass (70/30)",
+                class: "Copper Alloy",
+                family: "Brass",
+                grade: "C260",
+                yieldStrength: 125,
+                tensileStrength: 340,
+                hardness: 65,
+                hardnessType: "HB",
+                density: 8530,
+                maxTemp: 200,
+                machinability: 100,
+                weldability: "Fair",
+                corrosionRating: "Excellent",
+                cost: 7.80,
+                description: "Excellent formability and machinability, standard brass"
+            },
+            {
+                id: 52,
+                name: "C360 Free-Cutting Brass",
+                class: "Copper Alloy",
+                family: "Brass",
+                grade: "C360",
+                yieldStrength: 170,
+                tensileStrength: 415,
+                hardness: 82,
+                hardnessType: "HB",
+                density: 8500,
+                maxTemp: 200,
+                machinability: 100,
+                weldability: "Poor",
+                corrosionRating: "Good",
+                cost: 8.20,
+                description: "Best machinability of all copper alloys"
+            },
+            {
+                id: 53,
+                name: "C932 Bearing Bronze (SAE 660)",
+                class: "Copper Alloy",
+                family: "Tin Bronze",
+                grade: "C932 (SAE 660)",
+                yieldStrength: 145,
+                tensileStrength: 240,
+                hardness: 65,
+                hardnessType: "HB",
+                density: 8800,
+                maxTemp: 230,
+                machinability: 55,
+                weldability: "Fair",
+                corrosionRating: "Excellent",
+                cost: 9.80,
+                description: "High-load bearing bronze, bushings and bearings"
+            },
+            {
+                id: 54,
+                name: "Aluminum Bronze C954",
+                class: "Copper Alloy",
+                family: "Aluminum Bronze",
+                grade: "C954",
+                yieldStrength: 380,
+                tensileStrength: 690,
+                hardness: 170,
+                hardnessType: "HB",
+                density: 7600,
+                maxTemp: 300,
+                machinability: 50,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 10.50,
+                description: "High strength bronze, marine and corrosive environments"
+            },
+            
+            // ========== NICKEL ALLOYS ==========
+            {
+                id: 55,
+                name: "Inconel 600",
+                class: "Nickel Alloy",
+                family: "Nickel-Chromium Alloy",
+                grade: "Inconel 600",
+                yieldStrength: 240,
+                tensileStrength: 550,
+                hardness: 140,
+                hardnessType: "HB",
+                density: 8470,
+                maxTemp: 1095,
+                machinability: 25,
+                weldability: "Excellent",
+                corrosionRating: "Excellent",
+                cost: 28.00,
+                description: "Excellent oxidation resistance, high temperature applications"
+            },
+            {
+                id: 56,
+                name: "Inconel 718",
+                class: "Nickel Alloy",
+                family: "Nickel-Chromium-Iron Alloy",
+                grade: "Inconel 718",
+                yieldStrength: 1035,
+                tensileStrength: 1275,
+                hardness: 331,
+                hardnessType: "HB",
+                density: 8190,
+                maxTemp: 705,
+                machinability: 18,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 35.00,
+                description: "Aerospace superalloy, gas turbines and rocket engines"
+            },
+            {
+                id: 57,
+                name: "Monel 400",
+                class: "Nickel Alloy",
+                family: "Nickel-Copper Alloy",
+                grade: "Monel 400",
+                yieldStrength: 170,
+                tensileStrength: 480,
+                hardness: 110,
+                hardnessType: "HB",
+                density: 8830,
+                maxTemp: 540,
+                machinability: 30,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 32.00,
+                description: "Excellent corrosion resistance to seawater and acids"
+            },
+            {
+                id: 58,
+                name: "Hastelloy C-276",
+                class: "Nickel Alloy",
+                family: "Nickel-Molybdenum-Chromium Alloy",
+                grade: "Hastelloy C-276",
+                yieldStrength: 355,
+                tensileStrength: 725,
+                hardness: 195,
+                hardnessType: "HB",
+                density: 8890,
+                maxTemp: 540,
+                machinability: 20,
+                weldability: "Good",
+                corrosionRating: "Excellent",
+                cost: 45.00,
+                description: "Outstanding corrosion resistance to aggressive chemicals"
+            },
+            
+            // ========== MAGNESIUM ALLOYS ==========
+            {
+                id: 59,
+                name: "AZ31B Magnesium",
+                class: "Magnesium Alloy",
+                family: "Magnesium-Aluminum-Zinc",
+                grade: "AZ31B",
+                yieldStrength: 200,
+                tensileStrength: 260,
+                hardness: 56,
+                hardnessType: "HB",
+                density: 1770,
+                maxTemp: 120,
+                machinability: 85,
+                weldability: "Good",
+                corrosionRating: "Fair",
+                cost: 8.50,
+                description: "Lightest structural metal, aerospace and automotive"
+            },
+            {
+                id: 60,
+                name: "AZ80A Magnesium",
+                class: "Magnesium Alloy",
+                family: "Magnesium-Aluminum-Zinc",
+                grade: "AZ80A",
+                yieldStrength: 275,
+                tensileStrength: 380,
+                hardness: 77,
+                hardnessType: "HB",
+                density: 1800,
+                maxTemp: 120,
+                machinability: 75,
+                weldability: "Fair",
+                corrosionRating: "Fair",
+                cost: 9.20,
+                description: "High strength magnesium, forged components"
+            },
+            
+            // ========== ADDITIONAL TOOL STEELS ==========
+            {
+                id: 61,
+                name: "H13 Hot Work Tool Steel",
+                class: "Tool Steel",
+                family: "Hot Work Tool Steel",
+                grade: "H13",
+                yieldStrength: 380,
+                tensileStrength: 620,
+                hardness: 220,
+                hardnessType: "HB",
+                density: 7800,
+                maxTemp: 540,
+                machinability: 45,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 6.80,
+                description: "Die casting dies, extrusion dies, high temperature tooling"
+            },
+            {
+                id: 62,
+                name: "M2 High Speed Steel",
+                class: "Tool Steel",
+                family: "High Speed Steel",
+                grade: "M2",
+                yieldStrength: 400,
+                tensileStrength: 650,
+                hardness: 250,
+                hardnessType: "HB",
+                density: 8160,
+                maxTemp: 540,
+                machinability: 40,
+                weldability: "Poor",
+                corrosionRating: "Fair",
+                cost: 8.50,
+                description: "Cutting tools, drills, taps, excellent red hardness"
+            },
+            {
+                id: 63,
+                name: "S7 Shock-Resisting Tool Steel",
+                class: "Tool Steel",
+                family: "Shock-Resisting Tool Steel",
+                grade: "S7",
+                yieldStrength: 415,
+                tensileStrength: 655,
+                hardness: 230,
+                hardnessType: "HB",
+                density: 7750,
+                maxTemp: 230,
+                machinability: 50,
+                weldability: "Poor",
+                corrosionRating: "Poor",
+                cost: 7.50,
+                description: "Impact tools, chisels, punches, excellent toughness"
+            }
+        ];
+
+        let currentStep = 1;
+        let wizardData = {};
+
+        // Application-specific guidance
+        const APPLICATION_GUIDANCE = {
+            "Hydraulic Cylinder Rod": "Typical requirements: High yield strength (500-800 MPa), good machinability, corrosion protection needed. Common materials: 4140, 4340, Hard chrome plated shafts.",
+            "Shaft - Power Transmission": "Typical requirements: Fatigue resistance, torsional strength, good machinability. Common materials: 1045, 4140, 4340 depending on load.",
+            "Gear - Spur/Helical": "Typical requirements: Case hardening capability, fatigue resistance, wear resistance. Common materials: 8620, 4320, 9310 (carburizing grades).",
+            "Bearing - Rolling Element": "Typical requirements: High hardness (58-64 HRC), fatigue resistance, dimensional stability. Common materials: 52100, M50, ceramic (Si3N4).",
+            "Pressure Vessel - Storage": "Typical requirements: ASME Section VIII compliance, weldability, pressure rating. Common materials: SA516 Grade 70, SA537, stainless steels.",
+            "Bolt - High Strength": "Typical requirements: Grade 8.8 or higher, thread rolling capability. Common materials: 4140, 4340, B7 studs (ASTM A193).",
+            "Compression Spring": "Typical requirements: High yield strength, fatigue resistance, set resistance. Common materials: Music wire, chrome silicon, stainless steel wire.",
+            "Crankshaft": "Typical requirements: Fatigue strength, case hardening, machinability. Common materials: 1045, 1050, 4140, 4340, ductile iron.",
+            "Wing Spar": "Typical requirements: High strength-to-weight ratio, fatigue resistance, damage tolerance. Common materials: 7075-T6, 7050-T7451, Ti-6Al-4V.",
+            "Implant - Orthopedic": "Typical requirements: Biocompatibility, corrosion resistance, osseointegration. Common materials: Ti-6Al-4V ELI, CP Titanium Grade 4, 316L stainless.",
+            "Wear Plate": "Typical requirements: High hardness (300-500 BHN), abrasion resistance, impact toughness. Common materials: AR400, AR500, Hardox steel.",
+            "Heat Sink": "Typical requirements: High thermal conductivity, lightweight, machinability. Common materials: 6061-T6 aluminum, copper alloys.",
+            "Pump Impeller": "Typical requirements: Corrosion resistance, erosion resistance, castability. Common materials: 316 stainless, bronze, duplex stainless."
+        };
+
+        function updateApplicationInfo() {
+            const applicationType = document.getElementById('applicationType').value;
+            const infoBox = document.getElementById('applicationInfoBox');
+            const guidanceText = document.getElementById('applicationGuidance');
+
+            if (applicationType && APPLICATION_GUIDANCE[applicationType]) {
+                guidanceText.textContent = APPLICATION_GUIDANCE[applicationType];
+                infoBox.style.display = 'block';
+            } else if (applicationType) {
+                guidanceText.textContent = 'No specific guidance available for this application type. Please ensure you specify appropriate requirements in the following steps.';
+                infoBox.style.display = 'block';
+            } else {
+                infoBox.style.display = 'none';
+            }
+        }
+
+        // Navigation Functions
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (sectionId === 'browser') {
+                displayMaterials();
+            }
+        }
+
+        // Wizard Functions
+        function nextStep() {
+            if (currentStep < 5) {
+                document.getElementById(`step${currentStep}`).classList.add('hidden');
+                document.getElementById(`step${currentStep}-indicator`).classList.remove('active');
+                currentStep++;
+                document.getElementById(`step${currentStep}`).classList.remove('hidden');
+                document.getElementById(`step${currentStep}-indicator`).classList.add('active');
+                
+                updateButtons();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                document.getElementById(`step${currentStep}`).classList.add('hidden');
+                document.getElementById(`step${currentStep}-indicator`).classList.remove('active');
+                currentStep--;
+                document.getElementById(`step${currentStep}`).classList.remove('hidden');
+                document.getElementById(`step${currentStep}-indicator`).classList.add('active');
+                
+                updateButtons();
+            }
+        }
+
+        function updateButtons() {
+            document.getElementById('prevBtn').style.display = currentStep > 1 ? 'block' : 'none';
+            document.getElementById('nextBtn').style.display = currentStep < 5 ? 'block' : 'none';
+            document.getElementById('submitBtn').style.display = currentStep === 5 ? 'block' : 'none';
+        }
+
+        function submitWizard() {
+            // Collect form data
+            wizardData = {
+                applicationType: document.getElementById('applicationType').value,
+                industrySector: document.getElementById('industrySector').value,
+                designLife: document.getElementById('designLife').value,
+                loadType: document.getElementById('loadType').value,
+                minYieldStrength: parseFloat(document.getElementById('minYieldStrength').value) || 0,
+                safetyFactor: parseFloat(document.getElementById('safetyFactor').value) || 1.5,
+                environment: document.getElementById('environment').value,
+                maxTemp: parseFloat(document.getElementById('maxTemp').value) || 100,
+                corrosionEnv: document.getElementById('corrosionEnv').value,
+                manufacturingProcess: document.getElementById('manufacturingProcess').value,
+                weightSensitivity: document.getElementById('weightSensitivity').value,
+                optimizationPriority: document.getElementById('optimizationPriority').value
+            };
+
+            // Process recommendations
+            const recommendations = getRecommendations(wizardData);
+            displayResults(recommendations);
+            
+            // Show results section
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('results').classList.add('active');
+        }
+
+        // Decision Engine - Material Scoring
+        function getRecommendations(data) {
+            const requiredStrength = data.minYieldStrength * data.safetyFactor;
+            
+            // Filter materials by hard constraints
+            let viableMaterials = MATERIALS_DATABASE.filter(material => {
+                if (requiredStrength > 0 && material.yieldStrength < requiredStrength) return false;
+                if (data.maxTemp > 0 && material.maxTemp < data.maxTemp) return false;
+                return true;
+            });
+
+            // Score each material
+            const scoredMaterials = viableMaterials.map(material => {
+                const scores = calculateScores(material, data);
+                const totalScore = Object.values(scores).reduce((a, b) => a + b, 0) / Object.keys(scores).length;
+                
+                return {
+                    material,
+                    scores,
+                    totalScore: Math.round(totalScore * 10) / 10
+                };
+            });
+
+            // Sort by score
+            scoredMaterials.sort((a, b) => b.totalScore - a.totalScore);
+
+            return scoredMaterials.slice(0, 5);
+        }
+
+        function calculateScores(material, data) {
+            const scores = {};
+
+            // Strength Score
+            if (data.minYieldStrength > 0) {
+                const ratio = material.yieldStrength / (data.minYieldStrength * data.safetyFactor);
+                if (ratio >= 2.0) scores.strength = 70;
+                else if (ratio >= 1.5) scores.strength = 90;
+                else if (ratio >= 1.2) scores.strength = 100;
+                else if (ratio >= 1.0) scores.strength = 80;
+                else scores.strength = 50;
+            } else {
+                scores.strength = 75;
+            }
+
+            // Weight Efficiency
+            const specificStrength = material.yieldStrength / (material.density / 1000);
+            scores.weight = Math.min(100, (specificStrength / 300) * 100);
+
+            // Corrosion Resistance
+            const corrosionMap = { 'Excellent': 100, 'Good': 80, 'Fair': 50, 'Poor': 20 };
+            scores.corrosion = corrosionMap[material.corrosionRating] || 50;
+
+            // Temperature Capability
+            if (data.maxTemp > 0) {
+                const tempMargin = material.maxTemp - data.maxTemp;
+                if (tempMargin >= 200) scores.temperature = 100;
+                else if (tempMargin >= 100) scores.temperature = 90;
+                else if (tempMargin >= 50) scores.temperature = 80;
+                else scores.temperature = 60;
+            } else {
+                scores.temperature = 75;
+            }
+
+            // Manufacturability
+            scores.manufacturing = material.machinability;
+
+            // Cost Efficiency
+            const costRatio = 3.0 / material.cost;
+            scores.cost = Math.min(100, costRatio * 100);
+
+            // Availability (simplified)
+            scores.availability = 85;
+
+            // Reliability (simplified)
+            scores.reliability = 80;
+
+            return scores;
+        }
+
+        function displayResults(recommendations) {
+            const container = document.getElementById('resultsContainer');
+            
+            if (recommendations.length === 0) {
+                container.innerHTML = `
+                    <div class="info-box">
+                        <h3>No materials found matching your criteria</h3>
+                        <p>Try adjusting your requirements or broadening your constraints.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <h2 style="color: #2c3e50; margin-bottom: 2rem;">Material Recommendations</h2>
+                <div class="info-box">
+                    <h4>Analysis Complete</h4>
+                    <p>Found ${recommendations.length} suitable materials based on your requirements.</p>
+                </div>
+            `;
+
+            recommendations.forEach((rec, index) => {
+                const material = rec.material;
+                const rank = index + 1;
+                
+                html += `
+                    <div class="recommendation-card ${rank === 1 ? 'rank-1' : ''}">
+                        <div class="card-header">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div class="rank-badge">#${rank}</div>
+                                <div class="material-info">
+                                    <h3>${material.name}</h3>
+                                    <p style="color: #6c757d; margin: 0.5rem 0;">Grade: ${material.grade} | ${material.family}</p>
+                                    <span class="material-class-badge">${material.class}</span>
+                                </div>
+                            </div>
+                            <div class="score-display">
+                                <div class="score-value">${rec.totalScore}</div>
+                                <div class="score-label">/ 100</div>
+                            </div>
+                        </div>
+
+                        <div class="properties-grid">
+                            <div class="property-item">
+                                <div class="property-label">Yield Strength</div>
+                                <div class="property-value">${material.yieldStrength} MPa</div>
+                            </div>
+                            <div class="property-item">
+                                <div class="property-label">Tensile Strength</div>
+                                <div class="property-value">${material.tensileStrength} MPa</div>
+                            </div>
+                            <div class="property-item">
+                                <div class="property-label">Hardness</div>
+                                <div class="property-value">${material.hardness} ${material.hardnessType}</div>
+                            </div>
+                            <div class="property-item">
+                                <div class="property-label">Density</div>
+                                <div class="property-value">${material.density} kg/m³</div>
+                            </div>
+                        </div>
+
+                        <div class="score-bars">
+                            ${generateScoreBar('Strength', rec.scores.strength)}
+                            ${generateScoreBar('Weight Efficiency', rec.scores.weight)}
+                            ${generateScoreBar('Corrosion Resistance', rec.scores.corrosion)}
+                            ${generateScoreBar('Temperature Capability', rec.scores.temperature)}
+                            ${generateScoreBar('Manufacturability', rec.scores.manufacturing)}
+                            ${generateScoreBar('Cost Efficiency', rec.scores.cost)}
+                        </div>
+
+                        <div class="reasoning-section">
+                            <h4>Why This Material?</h4>
+                            <div class="strengths">
+                                <h5>✅ Strengths</h5>
+                                <ul>
+                                    <li>Overall score: ${rec.totalScore}/100</li>
+                                    <li>Machinability rating: ${material.machinability}/100</li>
+                                    <li>Weldability: ${material.weldability}</li>
+                                    <li>Cost: $${material.cost}/kg</li>
+                                </ul>
+                            </div>
+                            <div class="considerations">
+                                <h5>⚠️ Considerations</h5>
+                                <ul>
+                                    <li>Corrosion resistance: ${material.corrosionRating}</li>
+                                    <li>Maximum service temperature: ${material.maxTemp}°C</li>
+                                    <li>Verify material certifications for critical applications</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="warning-box">
+                    <h4>⚠️ Important Disclaimer</h4>
+                    <p>Recommendations are advisory only. Always verify with material certifications for critical applications and consult with materials engineers.</p>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="quickResetWizard()" style="margin-right: 1rem;">
+                        🔄 New Search
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.print()">
+                        🖨️ Print Results
+                    </button>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function generateScoreBar(label, score) {
+            return `
+                <div class="score-bar-item">
+                    <div class="score-bar-label">${label}</div>
+                    <div class="score-bar-bg">
+                        <div class="score-bar-fill" style="width: ${score}%"></div>
+                    </div>
+                    <div class="score-bar-value">${Math.round(score)}</div>
+                </div>
+            `;
+        }
+
+        // Material Browser
+        let currentClassFilter = 'All';
+        let currentSortOrder = 'name';
+
+        function displayMaterials(materialsToShow = null) {
+            const grid = document.getElementById('materialsGrid');
+            const materials = materialsToShow || MATERIALS_DATABASE;
+            
+            if (materials.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                        <h3 style="color: #6c757d;">No materials found</h3>
+                        <p style="color: #adb5bd;">Try adjusting your search or filters</p>
+                    </div>
+                `;
+                updateMaterialCount(0);
+                return;
+            }
+
+            let html = '';
+            materials.forEach(material => {
+                html += `
+                    <div class="material-card" data-class="${material.class}" data-name="${material.name.toLowerCase()}">
+                        <h3>${material.name}</h3>
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span class="material-class-badge">${material.class}</span>
+                        </div>
+                        <div style="color: #6c757d; font-size: 0.9rem;">
+                            <p><strong>Grade:</strong> ${material.grade}</p>
+                            <p><strong>Family:</strong> ${material.family}</p>
+                        </div>
+                        ${material.description ? `<div class="material-description">"${material.description}"</div>` : ''}
+                        <div class="material-props-mini">
+                            <div class="prop-mini">
+                                <span class="prop-mini-label">Yield Strength</span>
+                                <span class="prop-mini-value">${material.yieldStrength} MPa</span>
+                            </div>
+                            <div class="prop-mini">
+                                <span class="prop-mini-label">Density</span>
+                                <span class="prop-mini-value">${material.density} kg/m³</span>
+                            </div>
+                            <div class="prop-mini">
+                                <span class="prop-mini-label">Machinability</span>
+                                <span class="prop-mini-value">${material.machinability}/100</span>
+                            </div>
+                            <div class="prop-mini">
+                                <span class="prop-mini-label">Cost</span>
+                                <span class="prop-mini-value">$${material.cost}/kg</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+            updateMaterialCount(materials.length);
+        }
+
+        function updateMaterialCount(shown) {
+            document.getElementById('shownCount').textContent = shown;
+            document.getElementById('totalCount').textContent = MATERIALS_DATABASE.length;
+        }
+
+        function filterByClass(className, buttonElement) {
+            // Update active button
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            buttonElement.classList.add('active');
+
+            currentClassFilter = className;
+            applyFiltersAndSort();
+        }
+
+        function filterMaterials() {
+            applyFiltersAndSort();
+        }
+
+        function sortMaterials() {
+            currentSortOrder = document.getElementById('sortMaterials').value;
+            applyFiltersAndSort();
+        }
+
+        function applyFiltersAndSort() {
+            const searchTerm = document.getElementById('searchMaterials').value.toLowerCase();
+            
+            // Filter by class and search
+            let filtered = MATERIALS_DATABASE.filter(material => {
+                const matchesClass = currentClassFilter === 'All' || material.class === currentClassFilter;
+                const matchesSearch = searchTerm === '' || 
+                    material.name.toLowerCase().includes(searchTerm) ||
+                    material.grade.toLowerCase().includes(searchTerm) ||
+                    material.family.toLowerCase().includes(searchTerm) ||
+                    (material.description && material.description.toLowerCase().includes(searchTerm));
+                
+                return matchesClass && matchesSearch;
+            });
+
+            // Sort
+            switch(currentSortOrder) {
+                case 'name':
+                    filtered.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'strength-high':
+                    filtered.sort((a, b) => b.yieldStrength - a.yieldStrength);
+                    break;
+                case 'strength-low':
+                    filtered.sort((a, b) => a.yieldStrength - b.yieldStrength);
+                    break;
+                case 'cost-low':
+                    filtered.sort((a, b) => a.cost - b.cost);
+                    break;
+                case 'cost-high':
+                    filtered.sort((a, b) => b.cost - a.cost);
+                    break;
+                case 'density-low':
+                    filtered.sort((a, b) => a.density - b.density);
+                    break;
+                case 'density-high':
+                    filtered.sort((a, b) => b.density - a.density);
+                    break;
+            }
+
+            displayMaterials(filtered);
+        }
+
+        function resetBrowserFilters() {
+            // Reset search
+            document.getElementById('searchMaterials').value = '';
+            
+            // Reset class filter
+            currentClassFilter = 'All';
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            document.querySelector('.filter-chip[data-class="All"]').classList.add('active');
+            
+            // Reset sort
+            document.getElementById('sortMaterials').value = 'name';
+            currentSortOrder = 'name';
+            
+            // Display all materials
+            displayMaterials();
+            
+            showToast('Browser filters reset', 'info');
+        }
+
+        // Failure Analysis - Enhanced with comprehensive failure modes
+        
+        // Get material class information
+        function getMaterialClassInfo(materialGrade) {
+            const materialInfo = {
+                // Carbon Steels
+                'AISI 1018': 'Low carbon steel - Good weldability, lower strength',
+                'AISI 1020': 'Low carbon steel - Good for carburizing',
+                'AISI 1045': 'Medium carbon steel - General purpose, moderate strength',
+                'AISI 1060': 'High carbon steel - Higher strength, spring wire',
+                'AISI 1095': 'High carbon steel - Very high carbon, cutting tools',
+                
+                // Alloy Steels
+                'AISI 4130': 'Chromoly steel - Aerospace grade, good strength-to-weight',
+                'AISI 4140': 'Alloy steel - Most popular, excellent toughness',
+                'AISI 4340': 'Alloy steel - Ultra-high strength, aircraft quality',
+                'AISI 8620': 'Alloy steel - Carburizing grade, high core toughness',
+                '52100': 'Bearing steel - Excellent wear resistance',
+                
+                // Stainless Steels
+                '301': 'Austenitic stainless - High work hardening, springs',
+                '304': 'Austenitic stainless - Most common, excellent corrosion resistance',
+                '310': 'Austenitic stainless - High temperature service',
+                '316': 'Austenitic stainless - Marine grade, superior corrosion resistance',
+                '316L': 'Austenitic stainless - Low carbon, excellent weldability',
+                '321': 'Austenitic stainless - Titanium stabilized',
+                '410': 'Martensitic stainless - Heat-treatable, magnetic',
+                '17-4 PH': 'PH stainless - Very high strength, aerospace',
+                '2205 Duplex': 'Duplex stainless - High strength, excellent pitting resistance',
+                
+                // Structural Steels
+                'A36': 'Structural steel - Most common, construction grade',
+                'A572 Grade 50': 'HSLA steel - High strength, bridges and buildings',
+                'A514 Grade B': 'Q&T steel - Very high strength structural',
+                'COR-TEN A': 'Weathering steel - Self-protecting rust patina',
+                
+                // Tool Steels
+                'A2': 'Air-hardening tool steel - General purpose',
+                'D2': 'High-carbon chromium - Excellent wear resistance',
+                'O1': 'Oil-hardening tool steel - Easy to heat treat',
+                'H13': 'Hot work tool steel - Die casting dies',
+                'M2': 'High speed steel - Cutting tools, excellent red hardness',
+                'S7': 'Shock-resisting tool steel - Impact tools',
+                
+                // Cast Irons
+                'Gray Iron Class 30': 'Gray cast iron - Good damping, machine bases',
+                'Gray Iron Class 40': 'Gray cast iron - Higher strength grade',
+                'Ductile Iron 65-45-12': 'Ductile iron - Good strength and toughness',
+                'Ductile Iron 80-55-06': 'Ductile iron - High strength grade',
+                'ADI': 'Austempered ductile iron - Excellent wear resistance',
+                
+                // Wear-Resistant
+                'AR400': 'Abrasion resistant - 400 BHN hardness',
+                'AR500': 'Abrasion resistant - 500 BHN hardness',
+                'Hardox 450': 'Premium wear plate - Excellent weldability',
+                
+                // Aluminum
+                '1100': 'Pure aluminum - Excellent formability',
+                '2024-T3': 'Aircraft alloy - High strength',
+                '2024-T4': 'Aircraft alloy - Good formability',
+                '3003': 'General purpose - Excellent corrosion resistance',
+                '5052-H32': 'Marine grade - Saltwater resistance',
+                '5083-H116': 'Marine grade - High strength',
+                '5086-H32': 'Marine grade - Good formability',
+                '6061-T6': 'Versatile alloy - Excellent machinability',
+                '6063-T5': 'Architectural - Excellent extrudability',
+                '6082-T6': 'Structural - European equivalent to 6061',
+                '7075-T6': 'Highest strength aluminum - Aerospace',
+                '7050-T7451': 'Aircraft structural - Better corrosion than 7075',
+                '7068-T6': 'Ultra-high strength - Highest strength aluminum',
+                
+                // Copper
+                'C110': 'Pure copper - 99.9% electrical grade',
+                'C260': 'Cartridge brass - Standard 70/30 brass',
+                'C360': 'Free-cutting brass - Best machinability',
+                'C932': 'Bearing bronze - High-load bearings',
+                'C954': 'Aluminum bronze - Marine/corrosive service',
+                
+                // Nickel
+                'Inconel 600': 'Ni-Cr alloy - Excellent high-temp oxidation resistance',
+                'Inconel 718': 'Aerospace superalloy - Gas turbines',
+                'Monel 400': 'Ni-Cu alloy - Excellent seawater resistance',
+                'Hastelloy C-276': 'Ni-Mo-Cr alloy - Outstanding chemical resistance',
+                
+                // Titanium
+                'Ti Grade 2': 'Commercially pure titanium - Excellent corrosion resistance',
+                'Ti-6Al-4V': 'Alpha-beta titanium - Most common Ti alloy, aerospace',
+                
+                // Magnesium
+                'AZ31B': 'Mg-Al-Zn - Lightest structural metal',
+                'AZ80A': 'Mg-Al-Zn - High strength magnesium'
+            };
+            
+            return materialInfo[materialGrade] || 'Material properties vary by grade and condition';
+        }
+
+        function analyzeFailure() {
+            const description = document.getElementById('failureDescription').value.toLowerCase();
+            const currentMaterial = document.getElementById('currentMaterial').value;
+            const resultsDiv = document.getElementById('failureResults');
+
+            if (!description) {
+                showToast('Please describe the failure', 'info');
+                return;
+            }
+
+            // Comprehensive failure mode detection
+            let failureMode = 'General Material Failure';
+            let rootCause = '';
+            let improvements = [];
+            let recommendations = [];
+            let preventiveMeasures = [];
+            let testingRecommendations = [];
+
+            // BRITTLE FRACTURE
+            if (description.match(/\b(crack|fracture|brittle|snap|break|broke|sudden|catastrophic)\b/i)) {
+                failureMode = 'Brittle Fracture';
+                rootCause = 'Sudden failure with little to no plastic deformation, typically caused by insufficient fracture toughness, impact loading at low temperatures, high stress concentrations, or hydrogen embrittlement.';
+                improvements = [
+                    'Switch to materials with higher fracture toughness (e.g., AISI 4340 instead of 4140)',
+                    'Use normalized or quenched & tempered (Q&T) condition instead of as-rolled',
+                    'Consider austenitic stainless steels (304, 316) for low-temperature applications',
+                    'Avoid martensitic structures in impact-loaded applications',
+                    'Implement stress-relief heat treatment to reduce residual stresses',
+                    'Eliminate sharp corners and stress concentrators in design'
+                ];
+                recommendations = ['AISI 4340', '316L Stainless Steel', 'Ti-6Al-4V', '2205 Duplex Stainless'];
+                preventiveMeasures = [
+                    'Conduct Charpy V-notch impact testing',
+                    'Verify ductile-to-brittle transition temperature (DBTT)',
+                    'Ensure operating temperature is above DBTT',
+                    'Use non-destructive testing (NDT) to detect cracks'
+                ];
+                testingRecommendations = ['Impact testing (Charpy/Izod)', 'Fracture toughness (K1c)', 'Microstructure analysis'];
+            }
+            
+            // FATIGUE FAILURE
+            else if (description.match(/\b(fatigue|cyclic|repeated|vibration|oscillat|crack growth|beach marks|striations)\b/i)) {
+                failureMode = 'Fatigue Crack Propagation';
+                rootCause = 'Progressive and localized structural damage from cyclic loading. Failure occurs at stress levels well below the yield strength. Typically initiated at stress concentrations, surface defects, or corrosion pits.';
+                improvements = [
+                    'Increase fatigue strength through shot peening (20-100% improvement)',
+                    'Apply nitriding surface treatment (case hardness 600-1200 HV)',
+                    'Use materials with higher fatigue limit (AISI 4340, 17-4 PH stainless)',
+                    'Improve surface finish - reduce surface roughness (Ra < 0.8 μm)',
+                    'Eliminate stress concentrations - increase fillet radii',
+                    'Apply compressive residual stresses through cold working',
+                    'Consider pre-stressed designs to avoid tensile cycling'
+                ];
+                recommendations = ['AISI 4340 Q&T', '17-4 PH Stainless', 'Ti-6Al-4V', '7075-T6 Aluminum'];
+                preventiveMeasures = [
+                    'Regular inspection for crack initiation',
+                    'Reduce mean stress and stress amplitude',
+                    'Apply protective coatings to prevent corrosion fatigue',
+                    'Implement finite element analysis (FEA) for stress hotspots'
+                ];
+                testingRecommendations = ['S-N curve testing', 'Crack growth rate (da/dN)', 'Dye penetrant inspection'];
+            }
+            
+            // CORROSION
+            else if (description.match(/\b(rust|corrosion|corrode|oxidation|pitting|crevice|galvanic|dezincification)\b/i)) {
+                failureMode = 'Corrosion Degradation';
+                rootCause = 'Electrochemical deterioration of material due to reaction with the environment. Type depends on environment: uniform corrosion, pitting, crevice corrosion, galvanic corrosion, or stress corrosion cracking.';
+                improvements = [
+                    'Switch to corrosion-resistant materials (300 series stainless, 2205 duplex)',
+                    'Apply protective coatings: hot-dip galvanizing (45-150 μm zinc)',
+                    'Use hard chrome plating (10-100 μm) for wear + corrosion resistance',
+                    'Implement cathodic protection systems',
+                    'Apply passivation treatment for stainless steels',
+                    'Use powder coating or epoxy coatings (50-150 μm)',
+                    'Eliminate galvanic couples - use similar metals or insulate'
+                ];
+                recommendations = ['316L Stainless Steel', '2205 Duplex Stainless', '5083 Marine Aluminum', '6061-T6 Anodized'];
+                preventiveMeasures = [
+                    'Regular inspection and cleaning',
+                    'Control environmental factors (humidity, pH, temperature)',
+                    'Ensure proper drainage - avoid moisture traps',
+                    'Use sacrificial anodes in marine environments'
+                ];
+                testingRecommendations = ['Salt spray testing (ASTM B117)', 'Electrochemical corrosion testing', 'Visual inspection'];
+            }
+            
+            // WEAR
+            else if (description.match(/\b(wear|abrasion|erosion|galling|scoring|scratching|material loss|fretting)\b/i)) {
+                failureMode = 'Wear and Abrasion';
+                rootCause = 'Progressive loss of material from the surface due to mechanical action. Types include adhesive wear, abrasive wear, erosion, fretting wear, or surface fatigue.';
+                improvements = [
+                    'Use harder materials (D2 tool steel, A2 tool steel)',
+                    'Apply case hardening: carburizing (0.5-2.5 mm case depth, 58-63 HRC)',
+                    'Use nitriding for excellent wear resistance (0.1-0.6 mm, 600-1200 HV)',
+                    'Apply hard chrome plating (25-100 μm, 900 HV)',
+                    'Consider PVD/CVD coatings: TiN, TiAlN (2000-2500 HV)',
+                    'Improve lubrication - use solid lubricants or coatings',
+                    'Reduce contact stresses through design optimization'
+                ];
+                recommendations = ['D2 Tool Steel', 'Nitrided 4140', 'Hard Chrome Plated 4140', '52100 Bearing Steel'];
+                preventiveMeasures = [
+                    'Implement proper lubrication regime',
+                    'Filter contaminants from lubricants',
+                    'Reduce sliding velocities and contact pressures',
+                    'Use wear-resistant coatings or surface treatments'
+                ];
+                testingRecommendations = ['Pin-on-disk wear test', 'Hardness testing', 'Surface roughness measurement'];
+            }
+            
+            // CREEP
+            else if (description.match(/\b(creep|sag|deformation|elongation|high temperature|thermal|time-dependent|stress rupture)\b/i)) {
+                failureMode = 'Creep Deformation';
+                rootCause = 'Time-dependent permanent deformation under constant stress at elevated temperatures (typically >40% of melting point). Mechanisms include dislocation climb, grain boundary sliding, and diffusion.';
+                improvements = [
+                    'Switch to high-temperature alloys (Inconel 718, Hastelloy)',
+                    'Use precipitation-hardened materials (17-4 PH, Inconel 625)',
+                    'Reduce operating temperature or stress levels',
+                    'Implement active cooling systems',
+                    'Use materials with higher melting points',
+                    'Consider ceramic materials for extreme temperatures',
+                    'Increase section size to reduce nominal stress'
+                ];
+                recommendations = ['17-4 PH Stainless', '310 Stainless Steel', 'Inconel Alloys', 'Titanium Alloys'];
+                preventiveMeasures = [
+                    'Monitor operating temperatures continuously',
+                    'Implement thermal barriers or insulation',
+                    'Regular dimensional inspections',
+                    'Limit service temperature to safe operating range'
+                ];
+                testingRecommendations = ['Creep testing', 'Stress-rupture testing', 'Metallographic examination'];
+            }
+            
+            // STRESS CORROSION CRACKING
+            else if (description.match(/\b(stress corrosion|scc|environment.*crack|chloride.*crack|transgranular|intergranular)\b/i)) {
+                failureMode = 'Stress Corrosion Cracking (SCC)';
+                rootCause = 'Synergistic interaction of tensile stress and specific corrosive environment. Common in stainless steels exposed to chlorides, or carbon steels in caustic environments.';
+                improvements = [
+                    'Reduce tensile stresses through design optimization',
+                    'Apply stress-relief annealing (600-650°C for steels)',
+                    'Switch to more SCC-resistant alloys (316L instead of 304, duplex 2205)',
+                    'Apply protective coatings to isolate from environment',
+                    'Implement cathodic protection',
+                    'Use low-carbon grades (304L, 316L) to avoid sensitization',
+                    'Avoid stagnant conditions - ensure flow/circulation'
+                ];
+                recommendations = ['316L Stainless Steel', '2205 Duplex Stainless', 'Inconel 625', 'Titanium Grade 2'];
+                preventiveMeasures = [
+                    'Control chloride content in environment (<100 ppm)',
+                    'Monitor and control pH levels',
+                    'Regular stress-relief heat treatments',
+                    'Avoid crevices and stagnant areas in design'
+                ];
+                testingRecommendations = ['U-bend SCC testing', 'Slow strain rate testing', 'Metallographic examination'];
+            }
+            
+            // HYDROGEN EMBRITTLEMENT
+            else if (description.match(/\b(hydrogen|embrittlement|hic|hydrogen.*crack|blistering|haz.*crack)\b/i)) {
+                failureMode = 'Hydrogen Embrittlement';
+                rootCause = 'Loss of ductility and fracture toughness due to hydrogen absorption. Common in high-strength steels, during welding, or from cathodic protection systems.';
+                improvements = [
+                    'Use low-strength, high-toughness materials (yield <1000 MPa)',
+                    'Apply baking/hydrogen relief (190-230°C, 2-24 hours after plating)',
+                    'Use vacuum degassing during steel production',
+                    'Avoid electroplating on high-strength steels',
+                    'Control welding parameters - use low-hydrogen electrodes',
+                    'Apply post-weld heat treatment (PWHT)',
+                    'Consider austenitic stainless or aluminum alloys'
+                ];
+                recommendations = ['316L Stainless Steel', 'Austenitic Alloys', '6061-T6 Aluminum', 'Titanium Alloys'];
+                preventiveMeasures = [
+                    'Hydrogen bakeout after acid pickling or plating',
+                    'Use low-hydrogen welding processes (GTAW, GMAW)',
+                    'Avoid excessive cathodic protection current',
+                    'Store materials in dry environments'
+                ];
+                testingRecommendations = ['Slow strain rate testing', 'Fracture surface analysis', 'Hydrogen permeation testing'];
+            }
+            
+            // YIELDING / PLASTIC DEFORMATION
+            else if (description.match(/\b(yield|permanent.*deformation|plastic|bent|buckl|overstress|overload)\b/i)) {
+                failureMode = 'Yielding / Permanent Deformation';
+                rootCause = 'Applied stress exceeded the yield strength of the material, causing permanent plastic deformation. May be due to overload, inadequate design, or material degradation.';
+                improvements = [
+                    'Use higher strength materials (4340 instead of 1045)',
+                    'Apply strengthening heat treatments (quench & temper)',
+                    'Increase cross-sectional area to reduce stress',
+                    'Implement cold working for strain hardening',
+                    'Use precipitation-hardened alloys (7075-T6, 17-4 PH)',
+                    'Increase design safety factor',
+                    'Verify actual loads don\'t exceed design assumptions'
+                ];
+                recommendations = ['AISI 4340', '17-4 PH Stainless', '7075-T6 Aluminum', 'Ti-6Al-4V'];
+                preventiveMeasures = [
+                    'Regular load monitoring and recording',
+                    'Implement overload protection devices',
+                    'Conduct FEA to identify high-stress regions',
+                    'Periodic dimensional inspections'
+                ];
+                testingRecommendations = ['Tensile testing', 'Hardness testing', 'Yield strength verification'];
+            }
+            
+            // THERMAL FATIGUE
+            else if (description.match(/\b(thermal.*fatigue|thermal.*cycle|heat.*check|temperature.*cycle|quench.*crack)\b/i)) {
+                failureMode = 'Thermal Fatigue';
+                rootCause = 'Repeated thermal cycling causing alternating expansion and contraction, leading to crack initiation and propagation. Common in components experiencing rapid temperature changes.';
+                improvements = [
+                    'Use materials with low coefficient of thermal expansion (Invar, ceramics)',
+                    'Select materials with good thermal fatigue resistance',
+                    'Implement thermal barrier coatings (TBC)',
+                    'Design to accommodate thermal expansion',
+                    'Reduce thermal gradients through design',
+                    'Use materials with high thermal conductivity',
+                    'Apply controlled heating/cooling rates'
+                ];
+                recommendations = ['310 Stainless Steel', 'Inconel Alloys', 'Ceramic Materials', 'Cast Iron'];
+                preventiveMeasures = [
+                    'Implement gradual heating/cooling cycles',
+                    'Monitor temperature gradients',
+                    'Use expansion joints in designs',
+                    'Regular thermal imaging inspections'
+                ];
+                testingRecommendations = ['Thermal cycling tests', 'Thermal shock testing', 'CTE measurement'];
+            }
+            
+            // IMPACT FAILURE
+            else if (description.match(/\b(impact|shock|collision|struck|hammer|drop|fell)\b/i)) {
+                failureMode = 'Impact / Shock Loading Failure';
+                rootCause = 'Sudden application of load causing high strain rates. Material may lack sufficient impact toughness, especially at low temperatures or in high-strength but brittle materials.';
+                improvements = [
+                    'Use materials with high impact toughness (4340, austenitic stainless)',
+                    'Avoid high-strength brittle materials in impact applications',
+                    'Implement energy-absorbing design features',
+                    'Use normalized or annealed conditions for better toughness',
+                    'Add impact protection (bumpers, guards, cushioning)',
+                    'Consider composite materials for energy absorption',
+                    'Ensure operating temperature is above DBTT'
+                ];
+                recommendations = ['AISI 4340', '316 Stainless Steel', 'Aluminum Alloys', 'Composite Materials'];
+                preventiveMeasures = [
+                    'Impact testing during material selection',
+                    'Design for impact load absorption',
+                    'Install impact protection devices',
+                    'Train operators on proper handling'
+                ];
+                testingRecommendations = ['Charpy impact test', 'Izod impact test', 'Drop weight testing'];
+            }
+            
+            // INTERGRANULAR CORROSION
+            else if (description.match(/\b(intergranular|weld.*decay|sensitization|grain.*boundary.*attack)\b/i)) {
+                failureMode = 'Intergranular Corrosion';
+                rootCause = 'Preferential attack along grain boundaries, typically due to sensitization in stainless steels (chromium carbide precipitation) or improper heat treatment.';
+                improvements = [
+                    'Use low-carbon grades (304L, 316L) to prevent sensitization',
+                    'Apply solution annealing (1040-1120°C) followed by rapid quench',
+                    'Use stabilized grades (321, 347) with Ti or Nb additions',
+                    'Control welding heat input to minimize sensitization',
+                    'Apply post-weld solution annealing',
+                    'Use duplex stainless steels for better resistance'
+                ];
+                recommendations = ['316L Stainless Steel', '321 Stabilized Stainless', '2205 Duplex Stainless'];
+                preventiveMeasures = [
+                    'Avoid temperature range 450-850°C during fabrication',
+                    'Use rapid cooling after welding',
+                    'Conduct sensitization testing (ASTM A262)',
+                    'Apply passivation treatment'
+                ];
+                testingRecommendations = ['ASTM A262 Practice E', 'Electrochemical potentiokinetic reactivation', 'Metallography'];
+            }
+            
+            // DEFAULT CASE - General recommendations
+            else {
+                failureMode = 'General Material Failure';
+                rootCause = 'Based on the description provided, the specific failure mechanism requires further investigation. Common causes include overloading, environmental degradation, manufacturing defects, or design inadequacies.';
+                improvements = [
+                    'Conduct detailed failure analysis including fractography',
+                    'Review actual service loads vs. design loads',
+                    'Verify material properties meet specifications',
+                    'Inspect for manufacturing defects (porosity, inclusions, cracks)',
+                    'Consider upgrading to higher-performance material',
+                    'Implement regular inspection and maintenance program',
+                    'Conduct finite element analysis (FEA) to identify stress concentrations'
+                ];
+                recommendations = ['AISI 4340', '316L Stainless Steel', 'Ti-6Al-4V', '7075-T6 Aluminum'];
+                preventiveMeasures = [
+                    'Establish baseline inspections',
+                    'Implement condition monitoring',
+                    'Maintain detailed service records',
+                    'Conduct periodic non-destructive testing (NDT)'
+                ];
+                testingRecommendations = ['Fractography', 'Chemical analysis', 'Mechanical testing', 'Metallography'];
+            }
+
+            // Build comprehensive results HTML
+            let html = `
+                <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);">
+                    <div style="text-align: right; margin-bottom: 1rem;">
+                        <button class="btn btn-secondary" onclick="resetFailureAnalysis()">🔄 New Analysis</button>
+                    </div>
+
+                    <h3 style="color: #2c3e50; margin-bottom: 1rem;">Analysis Results</h3>
+                    
+                    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 2rem; border-radius: 12px; color: white; margin-bottom: 2rem;">
+                        <h4 style="margin-bottom: 0.5rem;">Identified Failure Mode:</h4>
+                        <div style="font-size: 1.8rem; font-weight: 700; margin-bottom: 1rem;">${failureMode}</div>
+                        ${currentMaterial ? `
+                        <div style="background: rgba(255,255,255,0.2); padding: 1.25rem; border-radius: 8px; margin-top: 1rem;">
+                            <div style="display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center;">
+                                <div style="font-size: 2.5rem;">⚠️</div>
+                                <div>
+                                    <strong style="display: block; font-size: 1.1rem; margin-bottom: 0.3rem;">Failed Material:</strong>
+                                    <span style="font-size: 1.3rem; font-weight: 600;">${currentMaterial}</span>
+                                    <div style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.95;">
+                                        ${getMaterialClassInfo(currentMaterial)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ` : `
+                        <div style="background: rgba(255,255,255,0.15); padding: 1rem; border-radius: 8px; margin-top: 1rem; font-size: 0.95rem;">
+                            💡 Tip: Select the failed material from the dropdown above for more specific recommendations
+                        </div>
+                        `}
+                    </div>
+
+                    <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h4 style="color: #856404; margin-bottom: 1rem;">🔍 Root Cause Analysis</h4>
+                        <p style="color: #856404; line-height: 1.8;">${rootCause}</p>
+                    </div>
+
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="color: #2c3e50; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e0e0e0;">
+                            ✅ Material Improvements & Corrective Actions
+                        </h4>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            ${improvements.map((imp, idx) => `
+                                <div style="display: flex; gap: 1rem; align-items: flex-start; background: #f8f9fa; padding: 1rem; border-radius: 8px; border-left: 3px solid #28a745;">
+                                    <div style="width: 30px; height: 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">
+                                        ${idx + 1}
+                                    </div>
+                                    <div style="color: #2c3e50; line-height: 1.6; flex: 1;">${imp}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="color: #2c3e50; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e0e0e0;">
+                            🎯 Recommended Alternative Materials
+                        </h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                            ${recommendations.map(mat => `
+                                <div style="background: #e8f5e9; border: 2px solid #28a745; padding: 1.25rem; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">✓</div>
+                                    <div style="color: #2c3e50; font-weight: 700; font-size: 1.05rem;">${mat}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="color: #2c3e50; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e0e0e0;">
+                            🛡️ Preventive Measures
+                        </h4>
+                        <ul style="margin-left: 1.5rem; line-height: 2;">
+                            ${preventiveMeasures.map(pm => `<li style="color: #34495e;">${pm}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="color: #2c3e50; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e0e0e0;">
+                            🔬 Recommended Testing & Inspection
+                        </h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                            ${testingRecommendations.map(test => `
+                                <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.6rem 1.2rem; border-radius: 20px; font-weight: 600;">
+                                    ${test}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>📋 Next Steps</h4>
+                        <ol style="margin-left: 1.5rem; line-height: 2; margin-top: 0.75rem;">
+                            <li>Review the material improvements and corrective actions above</li>
+                            <li>Use the <strong>Material Wizard</strong> to find specific grades matching your requirements</li>
+                            <li>Consider the operating conditions and environment that led to failure</li>
+                            <li>Evaluate surface treatments to enhance performance (use recommendations above)</li>
+                            <li>Implement recommended testing to verify new material selection</li>
+                            <li>Consult with materials engineers for critical applications</li>
+                        </ol>
+                    </div>
+
+                    <div class="warning-box" style="margin-top: 2rem;">
+                        <h4>⚠️ Important Note</h4>
+                        <p>This analysis is based on common failure patterns and should be validated with detailed examination including fractography, metallography, and mechanical testing. For critical applications, conduct a comprehensive root cause failure analysis (RCFA) with qualified materials engineers.</p>
+                    </div>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+            
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            updateButtons();
+        };
+
+        // ========== RESET FUNCTIONS ==========
+
+        // Toast Notification Function
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? '✅' : 'ℹ️';
+            
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-message">${message}</div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Reset All Modules
+        function resetAllModules() {
+            if (confirm('Are you sure you want to reset ALL inputs and start fresh? This will clear all data from all modules.')) {
+                resetWizard(false); // Don't show individual toast
+                resetFailureAnalysis(false);
+                
+                // Go back to dashboard
+                showSection('dashboard');
+                
+                // Show confirmation toast
+                showToast('All modules have been reset successfully!', 'success');
+            }
+        }
+
+        // Reset Material Wizard
+        function resetWizard(showNotification = true) {
+            // Reset to step 1
+            if (currentStep !== 1) {
+                document.getElementById(`step${currentStep}`).classList.add('hidden');
+                document.getElementById(`step${currentStep}-indicator`).classList.remove('active');
+                currentStep = 1;
+                document.getElementById('step1').classList.remove('hidden');
+                document.getElementById('step1-indicator').classList.add('active');
+                updateButtons();
+            }
+
+            // Clear all form fields
+            document.getElementById('applicationType').value = '';
+            document.getElementById('industrySector').value = '';
+            document.getElementById('designLife').value = '';
+            document.getElementById('loadType').value = 'Static';
+            document.getElementById('minYieldStrength').value = '';
+            document.getElementById('safetyFactor').value = '1.5';
+            document.getElementById('environment').value = '';
+            document.getElementById('maxTemp').value = '';
+            document.getElementById('corrosionEnv').value = '';
+            document.getElementById('manufacturingProcess').value = '';
+            document.getElementById('weightSensitivity').value = 'Moderate';
+            document.getElementById('optimizationPriority').value = 'balanced';
+
+            // Clear wizard data
+            wizardData = {};
+
+            // Clear results
+            document.getElementById('resultsContainer').innerHTML = '';
+
+            if (showNotification) {
+                showToast('Wizard has been reset to Step 1', 'success');
+            }
+
+            console.log('Wizard reset successfully');
+        }
+
+        // Reset Failure Analysis
+        function resetFailureAnalysis(showNotification = true) {
+            // Clear form fields
+            document.getElementById('failureDescription').value = '';
+            document.getElementById('currentMaterial').value = '';
+
+            // Clear results
+            document.getElementById('failureResults').innerHTML = '';
+
+            if (showNotification) {
+                showToast('Failure Analysis has been reset', 'success');
+            }
+
+            console.log('Failure Analysis reset successfully');
+        }
+
+        // Set failure example from predefined cases
+        function setFailureExample(type) {
+            const examples = {
+                'brittle': {
+                    description: 'The shaft suddenly fractured with no warning during normal operation. The break surface is grainy and shows no plastic deformation. Operating temperature was -20°C.',
+                    material: 'AISI 1045'
+                },
+                'fatigue': {
+                    description: 'Cracks appeared after 50,000 cycles of repeated loading. Beach marks visible on fracture surface. Failed at stress below yield strength. Component subjected to vibration.',
+                    material: 'AISI 4140'
+                },
+                'corrosion': {
+                    description: 'Extensive rust and pitting appeared on exposed surfaces after 6 months in marine environment. Material thickness reduced significantly. Saltwater exposure.',
+                    material: 'A36'
+                },
+                'wear': {
+                    description: 'Bearing surfaces show scoring and galling. Significant material loss from sliding contact. Component dimensions out of tolerance after 1000 hours of operation.',
+                    material: '52100'
+                },
+                'creep': {
+                    description: 'Component elongated and sagged over time at 450°C. Permanent deformation occurred even though stress was below yield strength. High temperature application.',
+                    material: '304'
+                },
+                'scc': {
+                    description: 'Fine cracks appeared in stainless steel tank exposed to chloride solution. Cracks perpendicular to stress direction. Failed after 2 years of service.',
+                    material: '304'
+                }
+            };
+
+            if (examples[type]) {
+                document.getElementById('failureDescription').value = examples[type].description;
+                document.getElementById('currentMaterial').value = examples[type].material;
+                showToast('Example loaded - click Analyze Failure', 'info');
+            }
+        }
+
+        // Reset individual wizard step (alternative function)
+        function resetCurrentStep() {
+            const stepId = `step${currentStep}`;
+            const inputs = document.querySelectorAll(`#${stepId} input, #${stepId} select, #${stepId} textarea`);
+            
+            inputs.forEach(input => {
+                if (input.type === 'checkbox' || input.type === 'radio') {
+                    input.checked = false;
+                } else if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                } else {
+                    input.value = '';
+                }
+            });
+
+            showToast(`Step ${currentStep} cleared`, 'info');
+            console.log(`Step ${currentStep} reset successfully`);
+        }
+
+        // Quick reset function for wizard from results page
+        function quickResetWizard() {
+            resetWizard();
+            showSection('wizard');
+        }
+    </script>
+</body>
+</html>
